@@ -2,161 +2,327 @@ import Cocoa
 
 enum Tool: Int, CaseIterable {
   case crop, arrow, line, pen, rect, oval, text, number, highlight, blur, pixel, erase, cover,
-    ruler, pick, overlay
+    ruler, pick, overlay, select
   var symbol: String {
     [
       "crop", "arrow.up.right", "line.diagonal", "pencil", "rectangle", "oval", "textformat",
       "number.circle", "highlighter", "drop.halffull", "squareshape.split.3x3", "eraser",
-      "rectangle.fill", "ruler", "eyedropper", "photo.on.rectangle",
+      "rectangle.fill", "ruler", "eyedropper", "photo.on.rectangle", "cursorarrow",
     ][rawValue]
   }
   var name: String {
     [
-      tr("Cắt ảnh"), tr("Mũi tên"), tr("Đường thẳng"), tr("Bút"), tr("Khung"), tr("Elip"), tr("Chữ"), tr("Số thứ tự"), tr("Đánh dấu"),
-      tr("Làm mờ"), tr("Ô vuông"), tr("Xoá bằng màu cạnh"), tr("Che kín"), tr("Đo khoảng cách"), tr("Lấy màu HEX"),
-      tr("Chèn ảnh"),
+      tr("Cắt ảnh"), tr("Mũi tên"), tr("Đường thẳng"), tr("Bút"), tr("Khung"), tr("Elip"),
+      tr("Chữ"), tr("Số thứ tự"), tr("Đánh dấu"),
+      tr("Làm mờ"), tr("Ô vuông"), tr("Xoá bằng màu cạnh"), tr("Che kín"), tr("Đo khoảng cách"),
+      tr("Lấy màu HEX"),
+      tr("Chèn ảnh"), tr("Chọn"),
     ][rawValue]
   }
-  var key: String { Array("calpr otnhbxe zmiu".filter { $0 != " " }).map { String($0) }[rawValue] }
+  var key: String { Array("calpr otnhbxe zmiuv".filter { $0 != " " }).map { String($0) }[rawValue] }
 }
 class Canvas: NSView {
   unowned var editor: Editor!
   var photo: NSImage!
   var tool = Tool.arrow
-  var ink = NSColor.systemRed
-  var weight: CGFloat = 5
+  var style = Style()
   var points = [P]()
-  var number = 1
   var overlay: NSImage?
   var label = ""
-  override var acceptsFirstResponder: Bool { true }
-  override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
-  override func draw(_ dirtyRect: R) {
-    NSGraphicsContext.current?.imageInterpolation = .none
-    photo.draw(in: bounds)
-    if !points.isEmpty { paint(false) }
+  var inlineText: InlineText?
+  var selected: Int?
+  var crop: R?
+  private var start: P?
+  private var originalCrop: R?
+  private var anchor: P?
+  private var movePreview: Annotation?
+  private var resizeHandle: Int?
+  private var space = false
+  private var panning = false
+
+  var currentTool: Tool {
+    if let selected { return editor.artwork.marks[selected].tool }
+    return tool
   }
-  func paint(_ commit: Bool) {
-    guard let a = points.first, let b = points.last else { return }
-    let r = box(a, b).integral.intersection(bounds)
-    let dx = b.x - a.x
-    let dy = b.y - a.y
-    ink.set()
-    let path = NSBezierPath()
-    path.lineWidth = weight
-    path.lineJoinStyle = .round
-    path.lineCapStyle = .round
-    func stroke(_ p: NSBezierPath) {
-      p.lineWidth = weight
-      p.stroke()
+  var draft: Annotation {
+    Annotation(
+      tool: tool, points: points, style: style,
+      text: tool == .number ? String(editor.artwork.nextNumber) : label,
+      image: tool == .overlay ? overlay : nil)
+  }
+  override var acceptsFirstResponder: Bool { true }
+  override func resetCursorRects() {
+    let cursor: NSCursor =
+      space ? .openHand : tool == .select ? .arrow : tool == .text ? .iBeam : .crosshair
+    addCursorRect(bounds, cursor: cursor)
+  }
+  private var unit: CGFloat { 1 / editor.scroll.magnification }
+  private func corners(_ r: R) -> [P] {
+    [
+      P(x: r.minX, y: r.minY), P(x: r.minX, y: r.maxY), P(x: r.maxX, y: r.minY),
+      P(x: r.maxX, y: r.maxY),
+    ]
+  }
+  private func handles(_ mark: Annotation) -> [P] {
+    switch mark.tool {
+    case .arrow, .line, .ruler: return [mark.first, mark.last]
+    case .rect, .oval, .cover, .highlight, .overlay: return corners(mark.bounds)
+    default: return []
     }
-    func write(_ str: String, _ center: P, _ font: CGFloat, _ fg: NSColor, _ bg: NSColor? = nil) {
-      let s = NSAttributedString(
-        string: str, attributes: [.font: NSFont.boldSystemFont(ofSize: font), .foregroundColor: fg])
-      let frame = R(
-        x: center.x - s.size().width / 2, y: center.y - s.size().height / 2, width: s.size().width,
-        height: s.size().height)
-      if let bg {
-        bg.setFill()
-        NSBezierPath(roundedRect: frame.insetBy(dx: -7, dy: -3), xRadius: 5, yRadius: 5).fill()
+  }
+  private func outline(_ rect: R, cropping: Bool, grips: [P] = []) {
+    let u = unit
+    if cropping {
+      let shade = NSBezierPath(rect: bounds)
+      shade.append(NSBezierPath(rect: rect))
+      shade.windingRule = .evenOdd
+      NSColor.black.withAlphaComponent(0.52).setFill()
+      shade.fill()
+      let grid = NSBezierPath()
+      grid.lineWidth = u * 0.75
+      for part in [CGFloat(1) / 3, CGFloat(2) / 3] {
+        let x = rect.minX + part * rect.width
+        let y = rect.minY + part * rect.height
+        grid.move(to: P(x: x, y: rect.minY))
+        grid.line(to: P(x: x, y: rect.maxY))
+        grid.move(to: P(x: rect.minX, y: y))
+        grid.line(to: P(x: rect.maxX, y: y))
       }
-      s.draw(at: frame.origin)
+      NSColor.white.withAlphaComponent(0.75).setStroke()
+      grid.stroke()
     }
-    switch tool {
-    case .rect: stroke(NSBezierPath(rect: r))
-    case .oval: stroke(NSBezierPath(ovalIn: r))
-    case .pen:
-      path.move(to: a)
-      for p in points { path.line(to: p) }
-      path.stroke()
-    case .arrow, .line, .ruler:
-      path.move(to: a)
-      path.line(to: b)
-      path.stroke()
-      if tool == .arrow {
-        let t = atan2(dy, dx)
-        let l = min(hypot(dx, dy) * 0.6, weight * 5)
-        for angle in [t - 0.48, t + 0.48] {
-          path.move(to: b)
-          path.line(to: P(x: b.x - l * cos(angle), y: b.y - l * sin(angle)))
-        }
-        path.stroke()
+    let path = NSBezierPath(rect: rect)
+    NSColor.white.setStroke()
+    path.lineWidth = 2.5 * u
+    path.stroke()
+    NSColor.systemTeal.setStroke()
+    path.lineWidth = 1.25 * u
+    path.stroke()
+    if cropping || !grips.isEmpty {
+      for c in (cropping ? corners(rect) : grips) {
+        let dot = NSBezierPath(
+          ovalIn: R(x: c.x - 4 * u, y: c.y - 4 * u, width: 8 * u, height: 8 * u))
+        dot.lineWidth = 1.5 * u
+        NSColor.white.setFill()
+        dot.fill()
+        dot.stroke()
       }
-      if tool == .ruler {
-        write(
-          "\(Int(hypot(dx,dy).rounded())) px", P(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2),
-          max(14, weight * 4), .white, .black)
+    }
+  }
+  override func draw(_ dirtyRect: R) {
+    NSGraphicsContext.current?.imageInterpolation = editor.scroll.magnification >= 1 ? .none : .high
+    if movePreview != nil || inlineText?.markIndex != nil {
+      editor.artwork.base.draw(in: bounds)
+      for (i, mark) in editor.artwork.marks.enumerated() where inlineText?.markIndex != i {
+        if selected == i, let movePreview { movePreview.draw() } else { mark.draw() }
       }
-    case .number:
-      let rad = max(14, weight * 4)
-      NSBezierPath(ovalIn: R(x: a.x - rad, y: a.y - rad, width: 2 * rad, height: 2 * rad)).fill()
-      write(String(number), a, rad * 1.15, .white)
-    case .text:
-      (label as NSString).draw(
-        at: a,
-        withAttributes: [
-          .font: NSFont.boldSystemFont(ofSize: max(14, weight * 6)), .foregroundColor: ink,
-        ])
-    case .cover:
-      ink.withAlphaComponent(1).setFill()
-      r.fill()
-    case .highlight:
-      ink.withAlphaComponent(0.35).setFill()
-      r.fill()
-    case .overlay:
-      overlay?.draw(
-        in: r, from: .zero, operation: .sourceOver, fraction: editor.opacity.doubleValue)
-    case .erase:
-      photo.color(P(x: r.minX - 1, y: r.midY)).setFill()
-      r.fill()
-    case .blur, .pixel, .crop:
-      if !commit {
-        NSColor.systemBlue.withAlphaComponent(0.25).setFill()
+    } else {
+      photo.draw(in: bounds)
+    }
+    if let inlineText {
+      outline(inlineText.frame.insetBy(dx: -3 * unit, dy: -2 * unit), cropping: false)
+    } else if let selected {
+      let mark = movePreview ?? editor.artwork.marks[selected]
+      let grips = handles(mark)
+      let padding = grips.count == 4 ? 0 : 5 * unit + mark.lineWidth / 2
+      outline(mark.bounds.insetBy(dx: -padding, dy: -padding), cropping: false, grips: grips)
+    }
+    if let crop { outline(crop, cropping: true) }
+    if !points.isEmpty {
+      switch tool {
+      case .blur, .pixel, .erase:
+        let r = draft.bounds
+        NSColor.systemTeal.withAlphaComponent(0.24).setFill()
         r.fill()
-        NSColor.systemBlue.set()
-        NSBezierPath(rect: r).stroke()
-        return
+        outline(r, cropping: false)
+      default: draft.draw()
       }
-      let input = CIImage(cgImage: photo.part(r).bitmap.cgImage!)
-      let output =
-        tool == .blur
-        ? input.clampedToExtent().applyingFilter(
-          "CIGaussianBlur", parameters: [kCIInputRadiusKey: weight * 3])
-        : input.clampedToExtent().applyingFilter(
-          "CIPixellate", parameters: [kCIInputScaleKey: weight * 4])
-      if let cg = CIContext().createCGImage(output, from: input.extent) {
-        NSGraphicsContext.current!.cgContext.draw(cg, in: r)
-      }
-    case .pick: break
     }
+  }
+  func clearInteraction() {
+    points = []
+    crop = nil
+    anchor = nil
+    originalCrop = nil
+    start = nil
+    selected = nil
+    movePreview = nil
+    resizeHandle = nil
+    needsDisplay = true
+  }
+  func select(_ index: Int?) {
+    selected = index
+    if let index { style = editor.artwork.marks[index].style }
+    editor.refreshControls()
+    needsDisplay = true
+  }
+  func updateSelected(_ transform: (inout Annotation) -> Void) {
+    guard let selected else { return }
+    var next = editor.artwork
+    transform(&next.marks[selected])
+    editor.commit(next, selecting: selected)
+  }
+  func deleteSelected() {
+    guard let selected else { return }
+    var next = editor.artwork
+    next.marks.remove(at: selected)
+    editor.commit(next)
+  }
+  func duplicateSelected() {
+    guard let selected else { return }
+    var next = editor.artwork
+    next.marks.append(next.marks[selected].shifted(12 * unit, -12 * unit))
+    editor.commit(next, selecting: next.marks.count - 1)
+  }
+  func editText() {
+    guard let selected, currentTool == .text, inlineText == nil else { return }
+    beginText(at: editor.artwork.marks[selected].first, index: selected)
+  }
+  func acceptCrop() {
+    guard let crop, !crop.isEmpty else { return }
+    editor.replace(photo.part(crop))
   }
   func point(_ e: NSEvent) -> P {
     let p = convert(e.locationInWindow, from: nil)
-    return P(x: min(bounds.width, max(0, p.x)), y: min(bounds.height, max(0, p.y)))
+    // Converting through a magnified clip view can put integer edges a few ulps off.
+    func snap(_ v: CGFloat) -> CGFloat { abs(v - v.rounded()) < 0.00001 ? v.rounded() : v }
+    return P(x: min(bounds.width, max(0, snap(p.x))), y: min(bounds.height, max(0, snap(p.y))))
   }
   override func mouseDown(with e: NSEvent) {
-    let p = point(e)
-    if tool == .pick {
-      let c = photo.color(p)
-      copyText(c.hex)
-      editor.well.color = c
-      ink = c
-      editor.note(tr("Đã chép ") + c.hex)
+    if inlineText != nil {
+      finishText()
+      if tool == .text { return }
+    }
+    window?.makeFirstResponder(self)
+    if space {
+      panning = true
+      NSCursor.closedHand.set()
       return
     }
-    if tool == .text {
-      guard let t = ask(tr("Nhập chú thích"), ""), !t.isEmpty else { return }
-      label = t
+    let p = point(e)
+    switch tool {
+    case .pick:
+      let color = photo.color(p)
+      copyText(color.hex)
+      editor.setColor(color)
+      editor.note(tr("Đã chép ") + color.hex)
+      return
+    case .crop:
+      start = p
+      if let crop,
+        let i = corners(crop).firstIndex(where: { hypot($0.x - p.x, $0.y - p.y) <= 10 * unit })
+      {
+        anchor = corners(crop)[3 - i]
+      } else if let crop, crop.contains(p) {
+        if e.clickCount == 2 {
+          acceptCrop()
+          return
+        }
+        originalCrop = crop
+      } else {
+        anchor = p
+        crop = nil
+        editor.cropChanged()
+      }
+      return
+    case .select:
+      resizeHandle = nil
+      if let selected,
+        let index = handles(editor.artwork.marks[selected]).firstIndex(where: {
+          hypot($0.x - p.x, $0.y - p.y) <= 8 * unit
+        })
+      {
+        resizeHandle = index
+        start = p
+        return
+      }
+      let hit = editor.artwork.marks.lastIndex(where: { $0.contains(p, margin: 6 * unit) })
+      select(hit)
+      start = p
+      if e.clickCount == 2 && currentTool == .text { editText() }
+      return
+    case .text:
+      let index = editor.artwork.marks.lastIndex {
+        $0.tool == .text && $0.contains(p, margin: 2 * unit)
+      }
+      beginText(at: p, index: index)
+      return
+    default: break
     }
     points = [p]
     needsDisplay = true
-    if tool == .text || tool == .number { finish() }
+    if tool == .number { finish() }
+  }
+  private func dragCrop(to p: P) {
+    if let old = originalCrop, let start {
+      let x = min(bounds.width - old.width, max(0, old.minX + p.x - start.x))
+      let y = min(bounds.height - old.height, max(0, old.minY + p.y - start.y))
+      crop = R(origin: P(x: x.rounded(), y: y.rounded()), size: old.size)
+    } else if let anchor {
+      let r = box(anchor, p).integral.intersection(bounds)
+      crop = r.width >= 1 && r.height >= 1 && !r.isNull ? r : nil
+    }
+    editor.cropChanged()
+    needsDisplay = true
   }
   override func mouseDragged(with e: NSEvent) {
-    guard let a = points.first else { return }
+    if panning {
+      rightMouseDragged(with: e)
+      return
+    }
     var p = point(e)
-    if e.modifierFlags.contains(.shift) && [.line, .arrow, .ruler].contains(tool) {
-      if abs(p.x - a.x) > abs(p.y - a.y) { p.y = a.y } else { p.x = a.x }
+    if tool == .crop {
+      dragCrop(to: p)
+      return
+    }
+    if tool == .select, let selected, let start {
+      var mark = editor.artwork.marks[selected]
+      if let index = resizeHandle {
+        let grips = handles(mark)
+        if grips.count == 2 {
+          let fixed = grips[1 - index]
+          if e.modifierFlags.contains(.shift) {
+            if abs(p.x - fixed.x) > abs(p.y - fixed.y) { p.y = fixed.y } else { p.x = fixed.x }
+          }
+          guard p != fixed else { return }
+          mark.points[index] = p
+        } else {
+          let fixed = grips[3 - index]
+          let dx = p.x - fixed.x
+          let dy = p.y - fixed.y
+          guard abs(dx) >= 1 && abs(dy) >= 1 else { return }
+          if e.modifierFlags.contains(.shift) {
+            let ratio = mark.bounds.width / max(mark.bounds.height, 0.001)
+            let height = min(abs(dx) / ratio, abs(dy))
+            p = P(
+              x: fixed.x + (dx < 0 ? -1 : 1) * height * ratio,
+              y: fixed.y + (dy < 0 ? -1 : 1) * height)
+          }
+          mark.points = [fixed, p]
+        }
+        movePreview = mark
+        editor.note("\(Int(mark.bounds.width)) × \(Int(mark.bounds.height)) px")
+        needsDisplay = true
+        return
+      }
+      let f = mark.bounds
+      let dx = max(-f.maxX + 1, min(bounds.width - f.minX - 1, p.x - start.x))
+      let dy = max(-f.maxY + 1, min(bounds.height - f.minY - 1, p.y - start.y))
+      movePreview = mark.shifted(dx, dy)
+      needsDisplay = true
+      return
+    }
+    guard let a = points.first else { return }
+    let dx = p.x - a.x
+    let dy = p.y - a.y
+    if e.modifierFlags.contains(.shift) {
+      if [.line, .arrow, .ruler].contains(tool) {
+        if abs(dx) > abs(dy) { p.y = a.y } else { p.x = a.x }
+      } else if [.rect, .oval, .overlay].contains(tool) {
+        let ratio = tool == .overlay ? (overlay!.size.width / overlay!.size.height) : 1
+        let h = min(abs(dx) / ratio, abs(dy))
+        p = P(x: a.x + (dx < 0 ? -1 : 1) * h * ratio, y: a.y + (dy < 0 ? -1 : 1) * h)
+      }
     }
     if tool == .pen { points.append(p) } else { points = [a, p] }
     let r = box(a, p)
@@ -164,58 +330,129 @@ class Canvas: NSView {
     needsDisplay = true
   }
   override func mouseUp(with e: NSEvent) {
-    if !points.isEmpty {
+    if panning {
+      panning = false
+      window?.invalidateCursorRects(for: self)
+      return
+    }
+    if tool == .crop {
+      dragCrop(to: point(e))
+      anchor = nil
+      originalCrop = nil
+      start = nil
+    } else if let preview = movePreview {
+      updateSelected { $0 = preview }
+    } else if tool == .select {
+      start = nil
+      resizeHandle = nil
+    } else if !points.isEmpty {
       mouseDragged(with: e)
       finish()
     }
   }
   func finish() {
+    guard let a = points.first, let b = points.last else { return }
     defer {
       points = []
       needsDisplay = true
     }
-    let r = box(points.first!, points.last!).integral.intersection(bounds)
-    if ![.text, .number, .line, .arrow, .ruler, .pen].contains(tool)
-      && (r.width < 1 || r.height < 1 || r.isNull)
-    {
-      return
-    }
-    let result =
-      tool == .crop
-      ? photo.part(r)
-      : render(photo.size) {
-        self.photo.draw(in: $0)
-        paint(true)
+    let r = box(a, b).integral.intersection(bounds)
+    if [.line, .arrow, .ruler].contains(tool) && a == b { return }
+    if ![.line, .arrow, .ruler, .pen, .number, .text].contains(tool) && r.isEmpty { return }
+    switch tool {
+    case .crop: editor.replace(photo.part(r))
+    case .select, .pick: return
+    case .blur, .pixel, .erase:
+      let source = photo!
+      let result = render(source.size) { frame in
+        source.draw(in: frame)
+        if tool == .erase {
+          source.color(P(x: r.minX - 1, y: r.midY)).setFill()
+          r.fill()
+        } else {
+          let input = CIImage(cgImage: source.part(r).bitmap.cgImage!)
+          let output =
+            tool == .blur
+            ? input.clampedToExtent().applyingFilter(
+              "CIGaussianBlur", parameters: [kCIInputRadiusKey: style.width * 3])
+            : input.clampedToExtent().applyingFilter(
+              "CIPixellate", parameters: [kCIInputScaleKey: style.width * 4])
+          if let cg = CIContext().createCGImage(output, from: input.extent) {
+            NSGraphicsContext.current!.cgContext.draw(cg, in: r)
+          }
+        }
       }
-    editor.replace(result, increment: tool == .number)
+      editor.replace(result)
+    default:
+      var next = editor.artwork
+      next.marks.append(draft)
+      if tool == .number { next.nextNumber += 1 }
+      editor.commit(next)
+    }
   }
   override func updateTrackingAreas() {
     super.updateTrackingAreas()
     for area in trackingAreas { removeTrackingArea(area) }
-    addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self))
+    addTrackingArea(
+      NSTrackingArea(
+        rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self))
   }
   override func mouseMoved(with e: NSEvent) {
     guard tool == .pick else { return }
     let p = point(e)
-    editor.note("X \(Int(p.x))   Y \(max(0,Int(bounds.height)-1-Int(p.y)))   ·   " + photo.color(p).hex + tr("   ·   Bấm để chép"))
+    editor.note(
+      "X \(Int(p.x))   Y \(max(0,Int(bounds.height)-1-Int(p.y)))   ·   " + photo.color(p).hex
+        + tr("   ·   Bấm để chép"))
   }
   override func rightMouseDragged(with e: NSEvent) {
     let clip = editor.scroll.contentView
     let scale = editor.scroll.magnification
-    clip.scroll(to: P(x: clip.bounds.minX - e.deltaX / scale, y: clip.bounds.minY + e.deltaY / scale))
+    clip.scroll(
+      to: P(x: clip.bounds.minX - e.deltaX / scale, y: clip.bounds.minY + e.deltaY / scale))
     editor.scroll.reflectScrolledClipView(clip)
   }
+  override func resignFirstResponder() -> Bool {
+    space = false
+    panning = false
+    return super.resignFirstResponder()
+  }
+  override func keyUp(with e: NSEvent) {
+    if e.keyCode == 49 {
+      space = false
+      window?.invalidateCursorRects(for: self)
+    } else {
+      super.keyUp(with: e)
+    }
+  }
   override func keyDown(with e: NSEvent) {
-    let s = e.charactersIgnoringModifiers?.lowercased()
-    if e.keyCode == 53 {
-      points = []
-      needsDisplay = true
+    switch e.keyCode {
+    case 49:
+      space = true
+      window?.invalidateCursorRects(for: self)
       return
+    case 53:
+      clearInteraction()
+      editor.refreshControls()
+      return
+    case 51, 117:
+      deleteSelected()
+      return
+    case 36, 76:
+      if tool == .crop { acceptCrop() } else { editText() }
+      return
+    case 123...126 where selected != nil:
+      let d: CGFloat = e.modifierFlags.contains(.shift) ? 10 : 1
+      let x = e.keyCode == 123 ? -d : e.keyCode == 124 ? d : 0
+      let y = e.keyCode == 125 ? -d : e.keyCode == 126 ? d : 0
+      updateSelected { $0 = $0.shifted(x, y) }
+      return
+    default: break
     }
-    if let t = Tool.allCases.first(where: { $0.key == s }) {
+    if let t = Tool.allCases.first(where: { $0.key == e.charactersIgnoringModifiers?.lowercased() })
+    {
       editor.choose(t)
-      return
+    } else {
+      super.keyDown(with: e)
     }
-    super.keyDown(with: e)
   }
 }

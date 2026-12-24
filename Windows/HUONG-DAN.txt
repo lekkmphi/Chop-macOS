@@ -1,0 +1,39 @@
+CHỚP 1.5.1  |  WINDOWS 10 / 11 x64
+Tác giả · Lê Kim Phi
+
+Chọn Giới thiệu Chớp trong bảng điều khiển hoặc nhấp phải biểu tượng
+Chớp cạnh đồng hồ để xem tác giả và chép thông tin phiên bản.
+
+Mở Chớp từ Start. Nếu dùng bản ZIP, giải nén rồi chạy Chop.exe.
+Ứng dụng cần Microsoft Edge WebView2 Runtime. Nếu máy chưa có, tải từ
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+Ctrl + Shift + 2    Kéo chọn vùng để chụp. Nhấn Esc để huỷ.
+Ctrl + Shift + 1    Chụp màn hình đang có con trỏ chuột.
+Ctrl + Alt + O      Kéo chọn vùng để chép chữ hoặc nội dung mã QR.
+Ctrl + ,            Mở cài đặt để đổi phím, ngôn ngữ và cách khởi động.
+
+Trong trình sửa ảnh
+T                   Bấm vào ảnh để viết. Chỉnh phông và cỡ chữ ở thanh trên.
+                    Shift + Enter để xuống dòng. Enter để hoàn tất.
+V                   Chọn và di chuyển chú thích. Nhấp đúp để sửa chữ.
+A                   Vẽ mũi tên.
+C                   Kéo chọn vùng cắt rồi nhấn Enter.
+Ctrl + Z / Ctrl + Y Hoàn tác / làm lại.
+Ctrl + S            Lưu PNG. Chọn Xuất nếu muốn dùng JPEG hoặc PDF.
+Ctrl + C            Chép ảnh và ẩn cửa sổ. Có thể tắt trong Cài đặt.
+
+Chụp cuộn
+Chọn vùng chỉ chứa nội dung cuộn, cuộn chậm xuống rồi nhấn Esc để ghép.
+Có thể bật tự cuộn trong Cài đặt. Nhấp phải biểu tượng Chớp cạnh đồng hồ
+và chọn Dừng cuộn nếu ứng dụng khác đang dùng Esc.
+
+Nút X ẩn cửa sổ. Để thoát hẳn, nhấp phải biểu tượng Chớp cạnh đồng hồ
+và chọn Thoát. Lưu ảnh cần giữ trước khi thoát vì không có bản nháp tự lưu.
+
+English
+Extract the ZIP before starting Chop.exe, or open Chớp from Start after setup.
+To switch languages, press Ctrl + comma and select English under Ngôn ngữ.
+Use Ctrl + Shift + 2 to capture an area. Press T and click to type on the image.
+Press Enter to finish, then Ctrl + C to copy or Ctrl + S to save a PNG.
+Right-click the tray icon and choose Quit to exit.

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="author" content="Lê Kim Phi" />
+    <meta name="version" content="1.5.1" />
+    <meta name="build" content="8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chớp</title>
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="app.css" />
+    <script src="glyphs.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main id="home"></main>
+    <main id="editor" hidden>
+      <header class="strip" id="tools"></header>
+      <section class="strip" id="props"></section>
+      <section id="stage">
+        <div id="desk">
+          <div id="paper">
+            <canvas id="image"></canvas
+            ><textarea hidden id="typing" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+      <footer class="strip" id="foot"></footer>
+    </main>
+    <dialog id="prefs"></dialog>
+    <dialog id="panel"></dialog>
+    <dialog id="about" aria-labelledby="aboutTitle"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <input hidden id="local" type="file" accept="image/png,image/jpeg" />
+  </body>
+</html>

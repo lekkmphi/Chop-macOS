@@ -91,6 +91,7 @@ func testChop() throws {
     e.undoEdit(false)
   }
   precondition(src.backdrop(nil)!.size.width > 320)
+  try checkStudio(src)
   let sample = render(S(width: 640, height: 150)) { r in
     NSColor.white.setFill()
     r.fill()
@@ -98,22 +99,58 @@ func testChop() throws {
       at: P(x: 35, y: 30),
       withAttributes: [.font: NSFont.systemFont(ofSize: 62), .foregroundColor: NSColor.black])
   }
-  let text = try sample.recognize()
-  print("OCR", text)
-  precondition(text.contains("2026"))
+  let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+  item.isVisible = false
+  app.status = item
+  defer { NSStatusBar.system.removeStatusItem(item) }
+  clipboard.clearContents()
+  app.read(sample, to: clipboard)
+  precondition(item.button?.title == " OCR")
+  // Vision may compile its recognition model on first use in a fresh bundle.
+  let deadline = Date().addingTimeInterval(90)
+  while item.button?.title == " OCR" && Date() < deadline {
+    RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+  }
+  precondition(clipboard.string(forType: .string)?.contains("2026") == true)
+  precondition(NSApp.modalWindow == nil && item.button?.title == " ✓")
+  RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+  precondition(NSApp.modalWindow == nil && item.button?.title == "")
+  precondition(clipboard.string(forType: .string)?.contains("2026") == true)
+  print("OCR copied, no dialog, confirmation automatically cleared")
   app.showHome()
+  item.menu = app.makeStatusMenu()
+  let aboutMenu = item.menu!.item(withTitle: "Giới thiệu Chớp")!
+  precondition(aboutMenu.action == #selector(Controller.openAbout))
+  precondition(NSApp.sendAction(aboutMenu.action!, to: aboutMenu.target, from: aboutMenu))
+  let about = app.aboutWindow!
+  precondition(about.isVisible && about.title == "Giới thiệu Chớp" && NSApp.modalWindow == nil)
+  precondition(about.author.stringValue == "Tác giả · Lê Kim Phi")
+  if let release = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+    let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+    precondition(about.version.stringValue == "Phiên bản \(release)   ·   Bản dựng \(build)")
+  }
+  app.openAbout()
+  precondition(app.aboutWindow === about)
+  about.copyVersion(to: clipboard)
+  precondition(clipboard.string(forType: .string) == "Chớp · macOS · " + about.version.stringValue)
   app.editors.append(e)
   let oldImage = e.canvas.photo
   Language.english = true
   app.refreshLanguage()
+  precondition(aboutMenu.title == "About Us" && about.title == "About Us")
+  precondition(about.author.stringValue == "Author · Lê Kim Phi")
+  precondition(about.version.stringValue.hasPrefix("Version ") && about.version.stringValue.contains("Build "))
+  precondition(item.menu!.item(withTitle: "Settings…") != nil)
   precondition(app.homeButtons[0].title.contains("Capture Area"))
   precondition(e.buttons[0].toolTip?.contains("Crop") == true)
   precondition(ShortcutPanel().title == "Chớp · Settings")
   Language.english = false
   app.refreshLanguage()
+  precondition(aboutMenu.title == "Giới thiệu Chớp" && about.version.stringValue.hasPrefix("Phiên bản "))
+  precondition(about.author.stringValue == "Tác giả · Lê Kim Phi")
   precondition(e.canvas.photo === oldImage && app.homeButtons[0].title.contains("Chụp vùng"))
   precondition(e.buttons[0].toolTip?.contains("Cắt ảnh") == true)
-  for (i, window) in [app.home!, e].enumerated() {
+  for (i, window) in [app.home!, e, about].enumerated() {
     let view = window.contentView!
     view.layoutSubtreeIfNeeded()
     let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
@@ -121,5 +158,8 @@ func testChop() throws {
     try rep.representation(using: .png, properties: [:])!.write(
       to: URL(fileURLWithPath: "/tmp/chop-window-\(i).png"))
   }
+  about.cancelOperation(nil)
+  precondition(!about.isVisible)
+  print("About Us menu, language, version copy and close passed", about.version.stringValue)
   print("PASS")
 }

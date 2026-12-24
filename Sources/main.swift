@@ -67,8 +67,11 @@ class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
   var mode = -1, last: R?, timer: Timer?, previous: NSImage?, combined: NSImage?, frames = 0,
     attempts = 0
   var pins = [NSPanel]()
+  private var ocrSource: NSRunningApplication?
+  private var ocrRequest = 0
   var bindings = ShortcutPanel.load(from: .standard)
   var homeButtons = [ActionButton]()
+  var aboutWindow: AboutWindow?
   lazy var preferences = ShortcutPanel()
   var hotkeys = [EventHotKeyRef](), failed = Set<Int>()
   func applicationDidFinishLaunching(_ notification: Notification) {
@@ -90,23 +93,7 @@ class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         app.go(Int(id.id))
         return noErr
       }, 1, &type, nil, nil)
-    let menu = NSMenu()
-    menu.delegate = self
-    for (i, name) in modes.enumerated() {
-      if [7, 9, 10].contains(i) { menu.addItem(.separator()) }
-      if i == 10 {
-        let item = menu.addItem(withTitle: tr("Cài đặt…"), action: #selector(openShortcuts), keyEquivalent: ",")
-        item.target = self
-        item.tag = 100
-        item.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
-      }
-      let m = menu.addItem(
-        withTitle: name + shortcut(i), action: #selector(selectItem(_:)), keyEquivalent: "")
-      m.tag = i
-      m.target = self
-      m.image = NSImage(systemSymbolName: symbols[i], accessibilityDescription: nil)
-    }
-    status.menu = menu
+    status.menu = makeStatusMenu()
     registerBindings()
     let main = NSMenu()
     let edit = NSMenu(title: tr("Sửa"))
@@ -118,11 +105,35 @@ class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
       (tr("Chọn hết"), "a", "selectAll:"),
     ] { edit.addItem(withTitle: t, action: NSSelectorFromString(a), keyEquivalent: k) }
     edit.addItem(withTitle: tr("Cài đặt…"), action: #selector(openShortcuts), keyEquivalent: ",").target = self
+    edit.addItem(withTitle: tr("Giới thiệu Chớp"), action: #selector(openAbout), keyEquivalent: "").target = self
     edit.addItem(.separator())
     edit.addItem(withTitle: tr("Thoát Chớp"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     NSApp.mainMenu = main
     Login.configureOnce()
     if editors.isEmpty && !atLogin { showHome() }
+  }
+  func makeStatusMenu() -> NSMenu {
+    let menu = NSMenu()
+    menu.delegate = self
+    for (i, name) in modes.enumerated() {
+      if [7, 9, 10].contains(i) { menu.addItem(.separator()) }
+      if i == 10 {
+        let settings = menu.addItem(withTitle: tr("Cài đặt…"), action: #selector(openShortcuts), keyEquivalent: ",")
+        settings.target = self
+        settings.tag = 100
+        settings.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
+        let about = menu.addItem(withTitle: tr("Giới thiệu Chớp"), action: #selector(openAbout), keyEquivalent: "")
+        about.target = self
+        about.tag = 101
+        about.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)
+      }
+      let m = menu.addItem(
+        withTitle: name + shortcut(i), action: #selector(selectItem(_:)), keyEquivalent: "")
+      m.tag = i
+      m.target = self
+      m.image = NSImage(systemSymbolName: symbols[i], accessibilityDescription: nil)
+    }
+    return menu
   }
   func shortcut(_ i: Int) -> String {
     guard let shortcut = bindings[i] else { return "" }
@@ -178,7 +189,10 @@ class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         checkboxWithTitle: tr("Tự cuộn khi chụp trang dài"), target: self,
         action: #selector(toggleAuto(_:)))
       stack.addArrangedSubview(auto)
-      stack.addArrangedSubview(ActionButton(tr("Cài đặt…"), "gearshape") { app.openShortcuts() })
+      stack.addArrangedSubview(row([
+        ActionButton(tr("Cài đặt…"), "gearshape") { app.openShortcuts() },
+        ActionButton(tr("Giới thiệu Chớp"), "info.circle") { app.openAbout() },
+      ]))
       let tip = NSTextField(labelWithString: tr("Đóng bảng này, Chớp vẫn chạy trên thanh menu."))
       tip.textColor = .secondaryLabelColor
       tip.font = .systemFont(ofSize: 12)
@@ -203,19 +217,26 @@ class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     editor.makeKeyAndOrderFront(nil)
     editor.makeFirstResponder(editor.canvas)
   }
-  func read(_ img: NSImage) {
-    status.button?.title = " OCR"
+  func read(_ img: NSImage, to clipboard: NSPasteboard = .general) {
+    ocrRequest += 1
+    let request = ocrRequest
+    if timer == nil { status.button?.title = " OCR" }
     DispatchQueue.global(qos: .userInitiated).async {
       let result = Result { try img.recognize() }
       DispatchQueue.main.async {
-        self.status.button?.title = ""
+        guard self.ocrRequest == request else { return }
+        if self.timer == nil { self.status.button?.title = "" }
         switch result {
         case .success(let s) where !s.isEmpty:
-          copyText(s)
-          if let win = NSApp.keyWindow as? Editor {
-            win.note(tr("Đã chép văn bản / QR"))
-          } else {
-            alert(tr("Đã chép văn bản / QR vào bộ nhớ tạm."))
+          guard copyText(s, to: clipboard) else {
+            alert(tr("Không sao chép được văn bản. Hãy thử lại."))
+            return
+          }
+          guard self.timer == nil else { return }
+          self.status.button?.title = " ✓"
+          DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            guard self.ocrRequest == request, self.status.button?.title == " ✓" else { return }
+            self.status.button?.title = ""
           }
         case .failure(let e): alert(e.localizedDescription)
         default: alert(tr("Không tìm thấy chữ hoặc mã QR."))
@@ -256,6 +277,8 @@ class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
       return
     }
     mode = i
+    if i == 3 { ocrSource = NSWorkspace.shared.frontmostApplication }
+    aboutWindow?.orderOut(nil)
     preferences.orderOut(nil)
     home?.orderOut(nil)
     if [0, 3, 4].contains(i) || (i == 6 && last == nil) {
@@ -282,6 +305,14 @@ class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     pickers.forEach { $0.orderOut(nil) }
     pickers = []
     mode = -1
+    if let source = ocrSource {
+      ocrSource = nil
+      if NSApp.isActive, source.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+        !source.isTerminated {
+        NSApp.yieldActivation(to: source)
+        source.activate(options: [])
+      }
+    }
   }
   func selected(_ rect: R) {
     let i = mode

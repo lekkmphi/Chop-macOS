@@ -18,6 +18,15 @@ enum Language {
     "Cuộn chậm xuống   ·   Dừng từ menu Chớp": "Scroll slowly   ·   Stop from the Chớp menu",
     "Kéo chọn vùng chụp   ·   Esc để huỷ": "Drag to select an area   ·   Esc to cancel",
     "Cài đặt…": "Settings…",
+    "Giới thiệu Chớp": "About Us",
+    "Phiên bản": "Version",
+    "Bản dựng": "Build",
+    "Tác giả": "Author",
+    "Chớp giúp bạn chụp, chú thích và chia sẻ ảnh màn hình ngay trên Mac.": "Chớp helps you capture, annotate and share screenshots right from your Mac.",
+    "Quyền riêng tư": "Privacy",
+    "Chớp xử lý ảnh, nhận dạng văn bản và đọc mã QR ngay trên máy của bạn.": "Chớp processes images, recognizes text and reads QR codes locally on your Mac.",
+    "Chép thông tin phiên bản": "Copy version info",
+    "Đã chép phiên bản": "Version copied",
     "Sửa": "Edit",
     "Cắt": "Cut",
     "Sao chép": "Copy",
@@ -28,8 +37,7 @@ enum Language {
     "Chụp và chỉnh sửa ngay trên Mac": "Capture and edit on your Mac",
     "Tự cuộn khi chụp trang dài": "Auto-scroll during scrolling capture",
     "Đóng bảng này, Chớp vẫn chạy trên thanh menu.": "Chớp stays in the menu bar when you close this panel.",
-    "Đã chép văn bản / QR": "Copied text / QR code",
-    "Đã chép văn bản / QR vào bộ nhớ tạm.": "Text or QR code copied to the clipboard.",
+    "Không sao chép được văn bản. Hãy thử lại.": "Could not copy the text. Try again.",
     "Không tìm thấy chữ hoặc mã QR.": "No text or QR code found.",
     "Không có ảnh hợp lệ trong bộ nhớ tạm.": "No valid image on the clipboard.",
     "Cho phép Chớp trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Ghi màn hình và âm thanh hệ thống. Sau đó thoát và mở lại Chớp.": "Allow Chớp in System Settings → Privacy & Security → Screen & System Audio Recording. Then quit and reopen Chớp.",
@@ -56,7 +64,13 @@ enum Language {
     "Lấy màu HEX": "Pick HEX Color",
     "Chèn ảnh": "Overlay Image",
     "Đã chép ": "Copied ",
-    "Nhập chú thích": "Enter annotation",
+    "Hệ thống": "System",
+    "Bo tròn": "Rounded",
+    "Kiểu chữ": "Typeface",
+    "In đậm": "Bold",
+    "Giảm cỡ chữ": "Decrease font size",
+    "Tăng cỡ chữ": "Increase font size",
+    "Enter để xong · Shift + Enter xuống dòng · Esc để huỷ": "Return to finish · Shift + Return for a new line · Esc to cancel",
     "   ·   Bấm để chép": "   ·   Click to copy",
     "Áp dụng": "Apply",
     "Huỷ": "Cancel",
@@ -103,6 +117,39 @@ enum Language {
     "”. Chọn phím khác.": "”. Choose another shortcut.",
     "Không thể cập nhật mục đăng nhập. Mở Chớp từ Applications và thử lại trong Cài đặt.": "Could not update login items. Open Chớp from Applications and try again in Settings.",
     "Mở khi đăng nhập · Cần cho phép trong macOS": "Open at Login · Requires macOS approval",
+    "Chọn": "Select",
+    "Hoàn tác": "Undo",
+    "Làm lại": "Redo",
+    "Xuất": "Export",
+    "Thu nhỏ": "Zoom out",
+    "Phóng to": "Zoom in",
+    "Điểm ảnh thật": "Actual pixels",
+    "Kéo để chọn vùng": "Drag to select an area",
+    "Màu tuỳ chỉnh": "Custom color",
+    "Cỡ chữ": "Font size",
+    "Cỡ số": "Size",
+    "Độ đậm": "Opacity",
+    "Cường độ": "Strength",
+    "Nét": "Stroke",
+    "Đầu đặc": "Filled arrow",
+    "Đầu mở": "Open arrow",
+    "Hai đầu": "Double arrow",
+    "Viền": "Outline",
+    "Tô kín": "Fill",
+    "Bấm vào chú thích để sửa hoặc kéo để di chuyển.": "Click an annotation to edit it or drag to move it.",
+    "Bấm vào một điểm để chép mã màu HEX.": "Click a pixel to copy its HEX color.",
+    "Kéo trên nền đồng màu để xoá bằng màu ở cạnh trái.": "Drag over a plain background to erase using the left edge color.",
+    "Kéo để che kín nội dung.": "Drag to cover private details.",
+    "Sửa chữ": "Edit text",
+    "Nhân đôi": "Duplicate",
+    "Xoá": "Delete",
+    "Phím": "Key",
+    "Chỉnh bốn góc, nhấn Enter để cắt": "Adjust the corners and press Return to crop",
+    "Giữ Shift để vẽ ngang hoặc dọc": "Hold Shift for horizontal or vertical lines",
+    "Giữ Shift để khoá tỉ lệ": "Hold Shift to lock the aspect ratio",
+    "Bấm trên ảnh để đặt chú thích": "Click the image to place an annotation",
+    "Giữ phím cách và kéo để di chuyển ảnh": "Hold Space and drag to pan",
+    "Kéo hoặc dùng phím mũi tên để di chuyển": "Drag or use the arrow keys to move",
     "Ngôn ngữ": "Language",
   ]
 }
@@ -146,20 +193,14 @@ extension Controller {
     for (i, button) in homeButtons.enumerated() { button.title = modes[i] + shortcut(i) }
     for item in status?.menu?.items ?? [] where !item.isSeparatorItem {
       if modes.indices.contains(item.tag) { item.title = modes[item.tag] + shortcut(item.tag) }
-      else { item.title = tr("Cài đặt…") }
+      else { item.title = labels[item.title] ?? item.title }
     }
+    aboutWindow?.refreshLanguage()
     if let menu = NSApp.mainMenu?.items.first?.submenu {
       menu.title = tr("Sửa")
       for item in menu.items where !item.isSeparatorItem { item.title = labels[item.title] ?? item.title }
     }
     for pin in pins { pin.title = tr("Chớp · Ghim") }
-    for editor in editors {
-      editor.contentView?.subviews.forEach(update)
-      for tool in Tool.allCases {
-        editor.buttons[tool.rawValue].toolTip = tool.name + "  ·  " + tool.key.uppercased()
-      }
-      let s = editor.canvas.photo.size
-      editor.note("\(Int(s.width)) × \(Int(s.height)) px   ·   " + editor.canvas.tool.name)
-    }
+    for editor in editors { editor.reloadStudio() }
   }
 }

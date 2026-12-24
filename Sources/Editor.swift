@@ -18,10 +18,10 @@ func ask(_ title: String, _ value: String) -> String? {
   a.addButton(withTitle: tr("Huỷ"))
   return a.runModal() == .alertFirstButtonReturn ? field.stringValue : nil
 }
-func copyText(_ text: String) {
-  let pb = NSPasteboard.general
+@discardableResult
+func copyText(_ text: String, to pb: NSPasteboard = .general) -> Bool {
   pb.clearContents()
-  pb.setString(text, forType: .string)
+  return pb.setString(text, forType: .string)
 }
 func loadPhoto() -> NSImage? {
   let p = NSOpenPanel()
@@ -67,19 +67,37 @@ class CenterClip: NSClipView {
 class Editor: NSWindow, NSWindowDelegate {
   let canvas = Canvas(), scroll = NSScrollView(), well = NSColorWell(),
     info = NSTextField(labelWithString: "")
-  let opacity = NSSlider(value: 1, minValue: 0.1, maxValue: 1, target: nil, action: nil)
   var buttons = [ActionButton]()
-  typealias State = (NSImage, Int)
-  var past = [State](), future = [State]()
+  var artwork: Artwork
+  var past = [Artwork](), future = [Artwork]()
+  var styles = [Tool: Style]()
+  var paletteColor = Style().color
+  var autoFit = true
+  let sizeText = NSTextField(labelWithString: "")
+  let context = NSStackView()
+  let header = NSStackView()
+  let footer = NSStackView()
+  let zoomText = NSTextField(labelWithString: "")
+  var undoButton = ActionButton()
+  var redoButton = ActionButton()
+  let cropButton = StudioButton(tr("Cắt ảnh"), "checkmark", width: 108, kind: .primary)
+  let cropSize = NSTextField(labelWithString: "")
+
   init(_ image: NSImage) {
+    artwork = Artwork(base: image)
+    let screen = NSScreen.main?.visibleFrame.size ?? S(width: 1280, height: 800)
+    let size = S(
+      width: min(1320, max(960, screen.width * 0.87)),
+      height: min(920, max(490, screen.height * 0.86)))
     super.init(
-      contentRect: R(x: 0, y: 0, width: 1040, height: 720),
+      contentRect: R(origin: .zero, size: size),
       styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false
     )
     title = "Chớp"
+    titlebarAppearsTransparent = true
+    backgroundColor = Studio.paper
     isReleasedWhenClosed = false
-    delegate = self
-    minSize = S(width: 880, height: 390)
+    minSize = S(width: 960, height: 480)
     canvas.editor = self
     canvas.photo = image
     canvas.setFrameSize(image.size)
@@ -87,144 +105,173 @@ class Editor: NSWindow, NSWindowDelegate {
     scroll.hasHorizontalScroller = true
     scroll.hasVerticalScroller = true
     scroll.autohidesScrollers = true
-    scroll.backgroundColor = NSColor(calibratedWhite: 0.14, alpha: 1)
+    scroll.drawsBackground = false
     scroll.documentView = canvas
     scroll.allowsMagnification = true
     scroll.minMagnification = 0.005
     scroll.maxMagnification = 32
-    for t in Tool.allCases {
-      let b = ActionButton("", t.symbol) { [weak self] in self?.choose(t) }
-      b.toolTip = t.name + "  ·  " + t.key.uppercased()
-      b.setButtonType(.pushOnPushOff)
-      b.bezelStyle = .regularSquare
-      b.isBordered = false
-      if b.image == nil {
-        b.title = t.key.uppercased()
-        b.imagePosition = .noImage
-      }
-      width(b, 32)
-      b.heightAnchor.constraint(equalToConstant: 30).isActive = true
-      buttons.append(b)
-    }
-    well.color = canvas.ink
-    well.target = self
-    well.action = #selector(colorChanged)
-    width(well, 42)
-    let slider = NSSlider(
-      value: 5, minValue: 1, maxValue: 24, target: self, action: #selector(sizeChanged(_:)))
-    width(slider, 84)
-    slider.toolTip = tr("Độ dày nét và cỡ chữ")
-    width(opacity, 68)
-    opacity.toolTip = tr("Độ đậm ảnh chèn")
-    let bar = row(buttons + [well, slider, opacity], gap: 5)
-    let more = NSPopUpButton(frame: .zero, pullsDown: true)
-    more.addItems(withTitles: [
-      tr("Biến đổi"), tr("Đổi kích thước…"), tr("Nền chuyển màu"), tr("Nền theo màu bút"), tr("Ghép dọc…"),
-      tr("Ghép ngang…"), tr("Xoay 90°"), tr("Xuất JPEG…"), tr("Xuất PDF…"),
-    ])
-    more.target = self
-    more.action = #selector(transformPhoto(_:))
-    let actions = row([
-      ActionButton("", "arrow.uturn.backward") { [weak self] in self?.undoEdit(false) },
-      ActionButton("", "arrow.uturn.forward") { [weak self] in self?.undoEdit(true) }, more,
-      ActionButton(tr("Chữ / QR"), "text.viewfinder") { [weak self] in
-        if let self { app.read(self.canvas.photo) }
-      }, ActionButton(tr("Ghim"), "pin") { [weak self] in self?.pin() },
-      ActionButton(tr("Sao chép"), "doc.on.doc") { [weak self] in self?.copyPhoto() },
-      ActionButton(tr("Lưu PNG"), "square.and.arrow.down") { [weak self] in self?.save(.png) },
-    ])
-    info.font = .monospacedSystemFont(ofSize: 12, weight: .medium)
-    info.textColor = .secondaryLabelColor
-    let foot = row([
-      info, ActionButton("−") { [weak self] in self?.zoom(0.8) },
-      ActionButton(tr("Vừa khung")) { [weak self] in self?.fit() },
-      ActionButton("+") { [weak self] in self?.zoom(1.25) },
-      ActionButton("1:1") { [weak self] in
-        self?.scroll.magnification = 1 / (self?.backingScaleFactor ?? 2)
-      },
-    ])
-    let v = contentView!
-    for sub in [bar, actions, scroll, foot] {
-      sub.translatesAutoresizingMaskIntoConstraints = false
-      v.addSubview(sub)
-      sub.centerXAnchor.constraint(equalTo: v.centerXAnchor).isActive = true
-    }
-    NSLayoutConstraint.activate([
-      bar.topAnchor.constraint(equalTo: v.topAnchor, constant: 9),
-      actions.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 7),
-      scroll.topAnchor.constraint(equalTo: actions.bottomAnchor, constant: 10),
-      scroll.widthAnchor.constraint(equalTo: v.widthAnchor),
-      foot.topAnchor.constraint(equalTo: scroll.bottomAnchor, constant: 7),
-      foot.bottomAnchor.constraint(equalTo: v.bottomAnchor, constant: -7),
-    ])
+    setupStudio()
     center()
-    v.layoutSubtreeIfNeeded()
+    contentView?.layoutSubtreeIfNeeded()
     fit()
     choose(.arrow)
+    delegate = self
   }
-  func windowWillClose(_ notification: Notification) { app.editors.removeAll { $0 === self } }
-  func note(_ s: String) { info.stringValue = s }
+  func windowWillClose(_ notification: Notification) {
+    well.deactivate()
+    app.editors.removeAll { $0 === self }
+  }
+  func windowDidResize(_ notification: Notification) {
+    if autoFit { fit() }
+  }
+  func windowDidChangeBackingProperties(_ notification: Notification) { updateZoom() }
+  func note(_ s: String) {
+    info.stringValue = s
+    info.toolTip = s
+  }
   func choose(_ t: Tool, pasted: NSImage? = nil) {
+    canvas.finishText()
     if t == .overlay {
-      guard let img = pasted ?? loadPhoto() else {
-        buttons[t.rawValue].state = .off
-        return
-      }
-      canvas.overlay = img
+      guard let image = pasted ?? loadPhoto() else { return }
+      canvas.overlay = image
     }
-    canvas.points = []
+    canvas.clearInteraction()
     canvas.tool = t
-    for (i, b) in buttons.enumerated() {
-      b.state = i == t.rawValue ? .on : .off
-      b.contentTintColor = i == t.rawValue ? .controlAccentColor : .labelColor
+    var style = styles[t] ?? Style()
+    if t == .text && styles[t] == nil {
+      style.fontSize = max(32, min(112, round(18 / scroll.magnification)))
     }
-    note("\(Int(canvas.photo.size.width)) × \(Int(canvas.photo.size.height)) px   ·   " + t.name)
+    if t == .highlight && styles[t] == nil { style.alpha = 0.35 }
+    if ![Tool.cover, .highlight].contains(t) {
+      style.color = paletteColor
+    } else if styles[t] == nil {
+      style.color = t == .cover ? .black : Studio.colors[2]
+    }
+    canvas.style = style
+    refreshControls()
+    invalidateCursorRects(for: canvas)
     makeFirstResponder(canvas)
   }
-  @objc func colorChanged() { canvas.ink = well.color }
-  @objc func sizeChanged(_ s: NSSlider) { canvas.weight = s.doubleValue }
+  func setColor(_ color: NSColor) {
+    canvas.style.color = color.withAlphaComponent(1)
+    if ![Tool.cover, .highlight].contains(canvas.currentTool) { paletteColor = canvas.style.color }
+    styleChanged()
+  }
+  func styleChanged() {
+    if let input = canvas.inlineText {
+      input.refreshStyle()
+      refreshControls()
+      makeFirstResponder(input)
+      return
+    }
+    if canvas.selected != nil {
+      canvas.updateSelected { mark in
+        let top = mark.bounds.maxY
+        mark.style = canvas.style
+        if mark.tool == .text {
+          let frame = mark.bounds
+          mark.points = [
+            P(
+              x: max(0, min(frame.minX, canvas.bounds.width - frame.width)),
+              y: max(0, min(canvas.bounds.height, top) - frame.height))
+          ]
+        }
+      }
+    } else {
+      styles[canvas.tool] = canvas.style
+      refreshControls()
+    }
+    makeFirstResponder(canvas)
+  }
+  @objc func colorChanged() { setColor(well.color) }
+  @objc func sizeChanged(_ sender: NSSlider) {
+    canvas.style.width = sender.doubleValue.rounded()
+    styleChanged()
+  }
+  @objc func alphaChanged(_ sender: NSSlider) {
+    canvas.style.alpha = sender.doubleValue / 100
+    styleChanged()
+  }
   func fit() {
     let s = scroll.contentSize
     let b = canvas.bounds
-    scroll.magnification = max(0.005, min(1, (s.width - 32) / b.width, (s.height - 32) / b.height))
+    guard s.width > 40, s.height > 40 else { return }
+    autoFit = true
+    scroll.magnification = max(0.005, min(1, (s.width - 48) / b.width, (s.height - 48) / b.height))
+    updateZoom()
   }
-  func zoom(_ by: CGFloat) { scroll.magnification = max(0.005, min(32, scroll.magnification * by)) }
-  func apply(_ state: State) {
-    let changed = canvas.photo.size != state.0.size
-    canvas.photo = state.0
-    canvas.number = state.1
-    canvas.setFrameSize(state.0.size)
+  func zoom(_ by: CGFloat) {
+    autoFit = false
+    scroll.magnification = max(0.005, min(32, scroll.magnification * by))
+    updateZoom()
+  }
+  func updateZoom() {
+    let percent = scroll.magnification * backingScaleFactor * 100
+    zoomText.stringValue =
+      percent < 1 ? String(format: "%.1f%%", percent) : "\(Int(percent.rounded()))%"
     canvas.needsDisplay = true
-    if changed { fit() }
-    note("\(Int(state.0.size.width)) × \(Int(state.0.size.height)) px   ·   " + canvas.tool.name)
+    scroll.superview?.needsDisplay = true
   }
-  func replace(_ image: NSImage?, increment: Bool = false) {
+  func apply(_ state: Artwork, selecting index: Int? = nil) {
+    let changed = canvas.photo.size != state.base.size
+    canvas.clearInteraction()
+    artwork = state
+    canvas.photo = state.composite()
+    canvas.setFrameSize(state.base.size)
+    if changed { fit() }
+    if let index { canvas.select(index) } else { refreshControls() }
+  }
+  func commit(_ next: Artwork, selecting index: Int? = nil) {
+    future = []
+    past.append(artwork)
+    // Account for each shared bitmap only once, including pasted overlays.
+    var seen = Set<ObjectIdentifier>()
+    var pixels: CGFloat = 0
+    func count(_ image: NSImage) {
+      if seen.insert(ObjectIdentifier(image)).inserted {
+        pixels += image.size.width * image.size.height
+      }
+    }
+    for i in past.indices.reversed() {
+      count(past[i].base)
+      for mark in past[i].marks { if let image = mark.image { count(image) } }
+      if i < past.count - 1 && (pixels > 75_000_000 || past.count - i > 30) {
+        past.removeFirst(i + 1)
+        break
+      }
+    }
+    apply(next, selecting: index)
+  }
+  func replace(_ image: NSImage?) {
     guard let image else {
       alert(tr("Ảnh vượt giới hạn 60 triệu điểm ảnh."))
       return
     }
-    future = []
-    past.append((canvas.photo, canvas.number))
-    while past.count > 1
-      && (past.count > 30
-        || past.reduce(0, { $0 + $1.0.size.width * $1.0.size.height }) > 75_000_000)
-    { past.removeFirst() }
-    apply((image, canvas.number + (increment ? 1 : 0)))
+    commit(Artwork(base: image, nextNumber: artwork.nextNumber))
   }
   func undoEdit(_ redo: Bool) {
-    let current: State = (canvas.photo, canvas.number)
+    if let input = canvas.inlineText {
+      if redo { input.undoManager?.redo() } else { input.undoManager?.undo() }
+      return
+    }
+    if canvas.crop != nil {
+      canvas.clearInteraction()
+      refreshControls()
+      return
+    }
     if redo, let next = future.popLast() {
-      past.append(current)
+      past.append(artwork)
       apply(next)
-    } else if !redo, let prev = past.popLast() {
-      future.append(current)
-      apply(prev)
+    } else if !redo, let previous = past.popLast() {
+      future.append(artwork)
+      apply(previous)
     }
   }
-  @objc func transformPhoto(_ menu: NSPopUpButton) {
+  func transformPhoto(_ action: Int) {
+    canvas.finishText()
     let img = canvas.photo!
     let s = img.size
-    switch menu.indexOfSelectedItem {
+    switch action {
     case 1:
       guard let str = ask(tr("Chiều rộng mới (px) · giữ tỉ lệ"), String(Int(s.width))),
         let w = Int(str), w > 0, w <= 60000
@@ -235,10 +282,10 @@ class Editor: NSWindow, NSWindowDelegate {
         return
       }
       replace(render(S(width: CGFloat(w), height: h)) { img.draw(in: $0) })
-    case 2, 3: replace(img.backdrop(menu.indexOfSelectedItem == 2 ? nil : well.color))
+    case 2, 3: replace(img.backdrop(action == 2 ? nil : well.color))
     case 4, 5:
       if let other = loadPhoto() {
-        replace(img.join(other, vertical: menu.indexOfSelectedItem == 4))
+        replace(img.join(other, vertical: action == 4))
       }
     case 6:
       replace(
@@ -253,15 +300,23 @@ class Editor: NSWindow, NSWindowDelegate {
     default: break
     }
   }
+  var outputImage: NSImage {
+    canvas.finishText()
+    if let crop = canvas.crop { return canvas.photo.part(crop) }
+    return canvas.photo
+  }
   var imagePasteboard = NSPasteboard.general
   func copyPhoto() {
     let pb = imagePasteboard
     pb.clearContents()
-    guard pb.writeObjects([canvas.photo!]) else {
+    guard pb.writeObjects([outputImage]) else {
       note(tr("Không sao chép được ảnh. Hãy thử lại."))
       return
     }
-    if ShortcutPanel.closeAfterCopy { close(); return }
+    if ShortcutPanel.closeAfterCopy {
+      close()
+      return
+    }
     note(tr("Đã sao chép ảnh"))
   }
   func save(_ type: UTType) {
@@ -271,23 +326,24 @@ class Editor: NSWindow, NSWindowDelegate {
       "Chop-" + String(Int(Date().timeIntervalSince1970)) + "."
       + (type.preferredFilenameExtension ?? "png")
     guard p.runModal() == .OK, let url = p.url else { return }
-    let data: Data?
-    if type == .pdf {
-      let v = NSImageView(image: canvas.photo)
-      v.frame = canvas.bounds
-      data = v.dataWithPDF(inside: v.bounds)
-    } else {
-      data = canvas.photo.bitmap.representation(
-        using: type == .png ? .png : .jpeg, properties: [.compressionFactor: 0.94])
-    }
     do {
-      guard let data else { throw CocoaError(.fileWriteUnknown) }
+      guard let data = exportData(type) else { throw CocoaError(.fileWriteUnknown) }
       try data.write(to: url, options: .atomic)
       note(tr("Đã lưu ") + url.lastPathComponent)
     } catch { alert(error.localizedDescription) }
   }
+  func exportData(_ type: UTType) -> Data? {
+    let image = outputImage
+    if type == .pdf {
+      let view = NSImageView(image: image)
+      view.frame = image.area
+      return view.dataWithPDF(inside: view.bounds)
+    }
+    return image.bitmap.representation(
+      using: type == .png ? .png : .jpeg, properties: [.compressionFactor: 0.94])
+  }
   func pin() {
-    let img = canvas.photo!
+    let img = outputImage
     let k = min(1, 500 / img.size.width, 500 / img.size.height)
     let p = NSPanel(
       contentRect: R(x: 0, y: 0, width: img.size.width * k, height: img.size.height * k),
@@ -309,7 +365,31 @@ class Editor: NSWindow, NSWindowDelegate {
   }
   override func performKeyEquivalent(with e: NSEvent) -> Bool {
     if e.modifierFlags.contains(.command) {
+      if let input = firstResponder as? NSTextView {
+        switch e.charactersIgnoringModifiers?.lowercased() {
+        case "c": input.copy(nil)
+        case "v": input.paste(nil)
+        case "x": input.cut(nil)
+        case "a": input.selectAll(nil)
+        case "z":
+          if e.modifierFlags.contains(.shift) {
+            input.undoManager?.redo()
+          } else {
+            input.undoManager?.undo()
+          }
+        case "b" where canvas.inlineText === input:
+          canvas.style.bold.toggle()
+          styleChanged()
+        default: break
+        }
+        if ["c", "v", "x", "a", "z", "b", "d"].contains(
+          e.charactersIgnoringModifiers?.lowercased() ?? "")
+        {
+          return true
+        }
+      }
       switch e.charactersIgnoringModifiers?.lowercased() {
+      case "d": canvas.duplicateSelected()
       case "c": copyPhoto()
       case ",": app.openShortcuts()
       case "s": save(.png)

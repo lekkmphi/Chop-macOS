@@ -1,5 +1,30 @@
 # Lịch sử Chớp
 
+## [1.5.1 · macOS và Windows](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1)
+
+- Mục **Giới thiệu Chớp** hiển thị tên tác giả **Lê Kim Phi** bằng cả hai ngôn ngữ.
+- Trên Windows, mở **Giới thiệu Chớp** từ bảng điều khiển hoặc khay hệ thống để xem và chép thông tin phiên bản.
+
+## 1.5 · macOS
+
+- Mở **Giới thiệu Chớp** (English · **About Us**) từ thanh menu hoặc bảng điều khiển để xem cách ứng dụng xử lý ảnh và chép thông tin phiên bản.
+
+## 1.4.1 · macOS
+
+- Khi chép thành công chữ hoặc mã QR, Chớp chỉ hiện dấu ✓ trên thanh menu trong 1,2 giây. Có thể dán ngay bằng ⌘V mà không phải đóng hộp thoại.
+
+## 1.4
+
+- Gõ và sửa chữ trực tiếp trên ảnh. Nhấn Shift + Enter để xuống dòng, Enter để xong hoặc Esc để huỷ.
+- Chọn kiểu chữ, độ đậm, màu và cỡ từ 8 đến 256 px cho từng chú thích.
+
+## 1.3
+
+- Thanh công cụ theo ngữ cảnh, bảng màu, kiểu mũi tên, hình có viền hoặc tô kín.
+- Chọn, di chuyển, chỉnh kích thước, sửa chữ, nhân đôi và xoá chú thích.
+- Xem trước vùng cắt và xuất trực tiếp phần đang chọn.
+- Hỗ trợ di chuyển bằng phím cách và hiển thị mức thu phóng theo điểm ảnh thật.
+
 ## [1.2](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.2)
 
 - Thêm English trong **Cài đặt → Ngôn ngữ**. Tiếng Việt là mặc định.

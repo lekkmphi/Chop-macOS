@@ -12,14 +12,17 @@ cd Chop-macOS
 bash build.sh
 ```
 
-Kho riêng tư yêu cầu tài khoản có quyền đọc. Tệp đầu ra là **Chop.app** tại thư mục gốc. Nếu cần tạo lại biểu tượng, chạy `swift Tools/Icon.swift` trước khi build. Không chạy hai bản có cùng bundle ID khi thử phím tắt.
+Tệp đầu ra là **Chop.app** tại thư mục gốc. Nếu cần tạo lại biểu tượng, chạy `swift Tools/Icon.swift` trước khi build. Không chạy hai bản có cùng bundle ID khi thử phím tắt. Xem [hướng dẫn biên dịch Windows](../Windows/README.md#biên-dịch-và-kiểm-tra) để tạo bản x64.
 
 ## Bản đồ mã nguồn
 
 | Tệp | Trách nhiệm |
 | --- | --- |
 | [main.swift](../Sources/main.swift) | Vòng đời app, thanh menu, lớp chọn vùng, tác vụ chụp và lịch lấy mẫu cuộn |
+| [About.swift](../Sources/About.swift) | Cửa sổ giới thiệu và thông tin phiên bản lấy từ gói ứng dụng |
 | [Editor.swift](../Sources/Editor.swift) | Cửa sổ chỉnh sửa, hoàn tác, bộ nhớ tạm, xuất tệp và ghim |
+| [Studio.swift](../Sources/Studio.swift) | Thanh công cụ, màu, độ dày, kiểu nét, điều khiển thu phóng và xuất tệp |
+| [Annotation.swift](../Sources/Annotation.swift) | Ảnh nền, tham số vẽ, dữ liệu chú thích và kết xuất |
 | [Canvas.swift](../Sources/Canvas.swift) | Sự kiện chuột, phím công cụ và vẽ chú thích |
 | [Image.swift](../Sources/Image.swift) | Bitmap, ghép ảnh, tính độ dịch dọc, nền và nhận dạng bằng Vision |
 | [Shortcuts.swift](../Sources/Shortcuts.swift) | Ghi tổ hợp phím, kiểm tra trùng, đăng ký Carbon và lưu cấu hình |
@@ -32,7 +35,7 @@ Kho riêng tư yêu cầu tài khoản có quyền đọc. Tệp đầu ra là *
 1. Lệnh từ bảng điều khiển hoặc phím toàn hệ thống gọi `Controller.go`. Ứng dụng kiểm tra quyền, chọn vùng nếu cần rồi gọi công cụ screencapture của macOS.
 2. PNG tạm được đọc thành bitmap. Lệnh OCR chuyển ảnh cho Vision. Lệnh thông thường mở Editor. Chụp cuộn giữ ảnh trước và kết quả đã ghép.
 3. Bộ hẹn giờ thử lấy mẫu mỗi 0,55 giây và bỏ qua lượt khi đang bận. Hàm `displacement` so sánh các hàng mẫu, tìm độ dịch dọc và bỏ phần trùng ở ảnh mới. Lượt thứ 180 kết thúc phiên. Nền đồng nhất hoặc hoạ tiết lặp có thể làm kết quả sai.
-4. Khi thả chuột, Canvas ghép chú thích lên bitmap. Editor lưu ảnh trước cùng số đếm để hoàn tác. Lịch sử giữ tối đa 30 trạng thái trước, thu gọn khi tổng vượt 75 triệu pixel và giữ ít nhất một trạng thái nếu có.
+4. Artwork giữ ảnh nền và các chú thích riêng. Canvas dựng bản xem trước. Editor lưu trạng thái để hoàn tác, chỉ tính mỗi bitmap dùng chung một lần. Lịch sử giữ tối đa 30 trạng thái trước, thu gọn khi tổng vượt 75 triệu pixel và giữ ít nhất một trạng thái nếu có.
 5. Giới hạn 60 triệu pixel áp dụng cho nhiều thao tác đọc, ghép và đổi kích thước. Một bitmap RGBA 60 triệu pixel cần khoảng 240 MB, chưa tính các bản sao và lịch sử.
 
 ## Kiểm thử
@@ -41,7 +44,7 @@ Kho riêng tư yêu cầu tài khoản có quyền đọc. Tệp đầu ra là *
 bash test.sh
 ```
 
-Script biên dịch với cờ TESTING và chạy [Checks.swift](../Tests/Checks.swift). Kết quả thành công có dòng PASS. Bộ thử dùng ảnh tổng hợp, một clipboard riêng cho thử sao chép và tạo ảnh cửa sổ trong thư mục tạm. Bộ thử có thể mở cửa sổ và đăng ký phím tạm thời. Tránh chạy cùng ứng dụng đang dùng các tổ hợp thử.
+Script biên dịch với cờ TESTING và chạy [Checks.swift](../Tests/Checks.swift). [StudioChecks.swift](../Tests/StudioChecks.swift) kiểm tra kéo, chọn, thay đổi kích thước, cắt, sao chép và xuất ảnh. Kết quả thành công có dòng PASS. Bộ thử dùng ảnh tổng hợp, một clipboard riêng cho thử sao chép và tạo ảnh cửa sổ trong thư mục tạm. Bộ thử có thể mở cửa sổ và đăng ký phím tạm thời. Tránh chạy cùng ứng dụng đang dùng các tổ hợp thử.
 
 | Kiểm tra thủ công trước khi phát hành | Kết quả mong đợi |
 | --- | --- |
