@@ -4,7 +4,7 @@
 
 **Tác giả · Lê Kim Phi**
 
-[Windows 1.5.2](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.2) · [macOS 1.5.1](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1) · [Hướng dẫn macOS](docs/HUONG-DAN.md) · [Hướng dẫn Windows](Windows/README.md) · [English](docs/ENGLISH.md) · [Xử lý sự cố trên Mac](docs/TRO-GIUP.md) · [Phát triển](docs/DEVELOPMENT.md)
+[Windows 1.5.3](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.3) · [macOS 1.5.1](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1) · [Hướng dẫn macOS](docs/HUONG-DAN.md) · [Hướng dẫn Windows](Windows/README.md) · [English](docs/ENGLISH.md) · [Xử lý sự cố trên Mac](docs/TRO-GIUP.md) · [Phát triển](docs/DEVELOPMENT.md)
 
 Chớp giúp bạn chụp màn hình, chú thích ảnh, đọc văn bản và mã QR ngay trên máy. Giao diện hỗ trợ tiếng Việt và tiếng Anh.
 
@@ -13,11 +13,11 @@ Chớp giúp bạn chụp màn hình, chú thích ảnh, đọc văn bản và m
 | Hệ điều hành | Bộ cài | Bản ZIP |
 | --- | --- | --- |
 | macOS 14 trở lên, Apple Silicon | [Cài đặt PKG](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.1/Chop-1.5.1-macOS.pkg) | [Ứng dụng Mac](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.1/Chop-macOS.zip) |
-| Windows 10 hoặc 11 x64 · 1.5.2 | [Cài đặt EXE](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.2/Chop-1.5.2-Windows-x64-Setup.exe) | [Bản chạy trực tiếp](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.2/Chop-1.5.2-Windows-x64-Portable.zip) |
+| Windows 10 hoặc 11 x64 · 1.5.3 | [Cài đặt EXE](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.3/Chop-1.5.3-Windows-x64-Setup.exe) | [Bản chạy trực tiếp](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.3/Chop-1.5.3-Windows-x64-Portable.zip) |
 
-Chỉ cần chọn một tệp cho máy của bạn. Đối chiếu mã SHA-256 cho [macOS](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.1/SHA256SUMS.txt) hoặc [Windows](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.2/SHA256SUMS.txt). Bản Windows cần WebView2, chưa ký số và chưa được chạy thử trực tiếp trên Windows.
+Chỉ cần chọn một tệp cho máy của bạn. Đối chiếu mã SHA-256 cho [macOS](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.1/SHA256SUMS.txt) hoặc [Windows](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.3/SHA256SUMS.txt). Bản Windows cần WebView2, chưa ký số và chưa được chạy thử trực tiếp trên Windows.
 
-Trên Windows 1.5.2, chọn **Cài đặt → Ngôn ngữ đọc chữ → Tiếng Việt** để nhận dạng chữ có dấu ngay trên máy.
+Trên Windows 1.5.3, chọn **Cài đặt → Ngôn ngữ đọc chữ → Tiếng Việt** để nhận dạng chữ có dấu ngay trên máy.
 
 Mở **Giới thiệu Chớp** hoặc **About Us** trong bảng điều khiển để xem tác giả và số phiên bản.
 

@@ -1278,11 +1278,12 @@ function ocrLanguage() {
   return settings.ocrLanguage || (settings.lang === "en" ? "system" : "vie");
 }
 let reading = false;
-async function recognize(data) {
+async function recognize(data, background = false) {
+  const report = background ? (message) => native.OCRNotice(message) : notify;
   if (reading) return;
   reading = true;
   try {
-    notify(t("Đang đọc chữ và mã QR…", "Reading text and QR code…"));
+    if (!background) notify(t("Đang đọc chữ và mã QR…", "Reading text and QR code…"));
     const system = ocrLanguage() === "system";
     if (system && !native) return notify("Windows OCR");
     let copied = native && (await native.ReadAndCopy(data, system));
@@ -1293,13 +1294,15 @@ async function recognize(data) {
         copied = await native.CopyOCRText(text);
       }
     }
-    notify(
+    await report(
       copied
         ? t("Đã sao chép", "Copied")
         : t("Không tìm thấy chữ hoặc mã QR", "No text or QR code found"),
     );
   } catch (e) {
-    error(e);
+    if (background)
+      await report(t("Không thể đọc hoặc chép chữ", "Could not read or copy text"));
+    else error(e);
   } finally {
     reading = false;
   }
@@ -1686,12 +1689,15 @@ $("local").onchange = async (e) => {
 if (native) {
   window.runtime.EventsOn("about", showAbout);
   window.runtime.EventsOn("capture", async ({ mode, data }) => {
+    if (mode === "ocr") return recognize(data, true);
     if (about.open) about.close();
     if (prefs.open) prefs.close();
     if (panel.open) panel.close();
-    if (mode === "ocr") await recognize(data);
-    else await showImage(data);
+    await showImage(data);
   });
+  window.runtime.EventsOn("ocrProblem", () =>
+    native.OCRNotice(t("Không thể chụp vùng đã chọn", "Could not capture selection")),
+  );
   window.runtime.EventsOn("problem", notify);
 }
 renderHome();

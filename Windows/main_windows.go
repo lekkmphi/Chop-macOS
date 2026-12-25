@@ -181,6 +181,7 @@ func (a *App) Capture(mode string) {
 		return
 	}
 	defer a.active.Store(false)
+	a.dismissNotice()
 	a.Hide()
 	delay := 250 * time.Millisecond
 	if mode == "delay" {
@@ -191,7 +192,12 @@ func (a *App) Capture(mode string) {
 	if err == nil && img == nil {
 		return
 	}
-	a.show()
+	if mode != "ocr" {
+		a.show()
+	} else if err != nil {
+		a.notify("ocrProblem", nil)
+		return
+	}
 	if err != nil {
 		a.notify("problem", err.Error())
 		return
@@ -208,7 +214,7 @@ func main() {
 	}
 	app := &App{}
 	err = wails.Run(&options.App{
-		Title: "Chớp", Width: 1140, Height: 772, MinWidth: 740, MinHeight: 520,
+		Title: "Chớp", Width: 860, Height: 566, MinWidth: 740, MinHeight: 520,
 		AssetServer: &assetserver.Options{Assets: ui}, Bind: []interface{}{app},
 		StartHidden: len(os.Args) > 1 && os.Args[1] == "--tray", HideWindowOnClose: true,
 		SingleInstanceLock: &options.SingleInstanceLock{UniqueId: "f373a655-7803-42f0-b255-83a1b9d67157", OnSecondInstanceLaunch: func(options.SecondInstanceData) {

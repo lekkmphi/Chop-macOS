@@ -1,4 +1,7 @@
-# Chớp 1.5.2 cho Windows
+# Chớp 1.5.3 cho Windows
+
+- Khi chụp để đọc chữ hoặc mã QR, Chớp giữ cửa sổ chính ẩn. Thông báo nhỏ tự tắt sau 1,6 giây.
+- Bảng điều khiển mở gọn hơn và co giãn sát bốn cạnh cửa sổ.
 
 **Tác giả · Lê Kim Phi**. Chọn **Giới thiệu Chớp** (**About Us**) ở bảng điều khiển hoặc từ menu chuột phải của biểu tượng Chớp cạnh đồng hồ. Nút **Chép thông tin phiên bản** sao chép tên ứng dụng, nền tảng, phiên bản và số bản dựng. Đóng bằng **Xong** hoặc **Esc**.
 
@@ -6,14 +9,14 @@ Chớp chạy trên Windows 10 và 11 x64. Ứng dụng dùng [Microsoft Edge We
 
 ## Cài đặt
 
-Tải một trong hai gói từ [bản phát hành 1.5.2](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.2). Nếu tự biên dịch, các gói nằm trong thư mục `dist`.
+Tải một trong hai gói từ [bản phát hành 1.5.3](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.3). Nếu tự biên dịch, các gói nằm trong thư mục `dist`.
 
 | Gói | Cách dùng |
 | --- | --- |
-| `Chop-1.5.2-Windows-x64-Setup.exe` | Chạy bộ cài và chọn ngôn ngữ. Chớp được cài cho tài khoản hiện tại tại `%LOCALAPPDATA%\Programs\Chop` và có lối tắt trong Start. Khởi động cùng Windows được chọn sẵn. Có thể bỏ chọn hoặc thêm lối tắt ngoài màn hình. |
-| `Chop-1.5.2-Windows-x64-Portable.zip` | Giải nén vào thư mục riêng rồi mở `Chop.exe`. Không cần chạy bộ cài. Các tùy chọn vẫn được lưu trong hồ sơ người dùng Windows. Nếu đã bật khởi động cùng Windows, hãy tắt trước khi di chuyển hoặc xóa thư mục. |
+| `Chop-1.5.3-Windows-x64-Setup.exe` | Chạy bộ cài và chọn ngôn ngữ. Chớp được cài cho tài khoản hiện tại tại `%LOCALAPPDATA%\Programs\Chop` và có lối tắt trong Start. Khởi động cùng Windows được chọn sẵn. Có thể bỏ chọn hoặc thêm lối tắt ngoài màn hình. |
+| `Chop-1.5.3-Windows-x64-Portable.zip` | Giải nén vào thư mục riêng rồi mở `Chop.exe`. Không cần chạy bộ cài. Các tùy chọn vẫn được lưu trong hồ sơ người dùng Windows. Nếu đã bật khởi động cùng Windows, hãy tắt trước khi di chuyển hoặc xóa thư mục. |
 
-Bộ cài chạy với quyền người dùng thông thường. Bản này chưa ký số nên Windows SmartScreen có thể hiện cảnh báo. Kiểm tra nguồn tệp trước khi chạy. Có thể dùng `Get-FileHash .\Chop-1.5.2-Windows-x64-Setup.exe` trong PowerShell để đối chiếu với [SHA256SUMS.txt](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.2/SHA256SUMS.txt).
+Bộ cài chạy với quyền người dùng thông thường. Bản này chưa ký số nên Windows SmartScreen có thể hiện cảnh báo. Kiểm tra nguồn tệp trước khi chạy. Có thể dùng `Get-FileHash .\Chop-1.5.3-Windows-x64-Setup.exe` trong PowerShell để đối chiếu với [SHA256SUMS.txt](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.3/SHA256SUMS.txt).
 
 ## Chụp và chỉnh sửa
 

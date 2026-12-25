@@ -1,6 +1,6 @@
 # Chớp for Mac
 
-[Tiếng Việt](../README.md) · [macOS 1.5.1](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1) · [Windows 1.5.2](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.2)
+[Tiếng Việt](../README.md) · [macOS 1.5.1](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1) · [Windows 1.5.3](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.3)
 
 Chớp is a menu bar screenshot editor for Apple Silicon Macs running macOS 14 or later. It captures still images, stitches scrolling content, recognizes text and QR codes, and exports PNG, JPEG or PDF files.
 

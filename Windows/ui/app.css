@@ -90,28 +90,12 @@ h2 {
 #home {
   overflow: auto;
   height: 100vh;
-  background: radial-gradient(#dbe3e5 0.8px, transparent 0.8px) center/18px 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: clamp(18px, 5vh, 60px) 22px;
+  background: white;
 }
 .launch {
-  width: min(760px, 100%);
-  margin: auto;
-  background: white;
-  border-radius: 21px;
-  border: 1px solid var(--border);
-  box-shadow: 0 18px 60px #16374212;
-  overflow: hidden;
-  flex-shrink: 0;
-  animation: arrive 0.25s ease-out;
-}
-@keyframes arrive {
-  from {
-    opacity: 0.5;
-    transform: translateY(8px);
-  }
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(max-content, 1.25fr) minmax(max-content, 1fr) auto;
 }
 .brand {
   display: flex;
@@ -173,7 +157,7 @@ h2 {
 .tile {
   flex-direction: column;
   align-items: flex-start;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 9px;
   white-space: normal;
   text-align: left;
@@ -207,6 +191,7 @@ kbd {
 }
 .tile kbd {
   font-size: 12px;
+  min-height: 1.2em;
 }
 .smallActions {
   padding: 0 30px 20px;
@@ -539,6 +524,9 @@ dialog > .secondary {
   }
 }
 @media (max-width: 660px) {
+  .launch {
+    grid-template-rows: auto;
+  }
   .choices,
   .smallActions {
     grid-template-columns: 1fr;

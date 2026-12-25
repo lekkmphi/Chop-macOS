@@ -1,5 +1,10 @@
 # Lịch sử Chớp
 
+## [1.5.3 · Windows](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.3)
+
+- Khi chụp để đọc chữ hoặc mã QR, Chớp giữ cửa sổ chính ẩn. Thông báo nhỏ tự tắt sau 1,6 giây.
+- Bảng điều khiển mở gọn hơn và co giãn sát bốn cạnh cửa sổ.
+
 ## [1.5.2 · Windows](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.2)
 
 - Thêm bộ đọc tiếng Việt ngoại tuyến để giảm nhầm dấu khi Windows dùng bộ nhận dạng ngôn ngữ khác. Có thể đổi trong **Cài đặt → Ngôn ngữ đọc chữ**.

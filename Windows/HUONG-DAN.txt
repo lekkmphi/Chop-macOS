@@ -1,4 +1,4 @@
-CHỚP 1.5.2  |  WINDOWS 10 / 11 x64
+CHỚP 1.5.3  |  WINDOWS 10 / 11 x64
 Tác giả · Lê Kim Phi
 
 Chọn Giới thiệu Chớp trong bảng điều khiển hoặc nhấp phải biểu tượng
@@ -11,6 +11,7 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 Ctrl + Shift + 2    Kéo chọn vùng để chụp. Nhấn Esc để huỷ.
 Ctrl + Shift + 1    Chụp màn hình đang có con trỏ chuột.
 Ctrl + Alt + O      Kéo chọn vùng để chép chữ hoặc nội dung mã QR.
+                    Thông báo tự tắt sau 1,6 giây. Nhấn Ctrl + V để dán.
 Ctrl + ,            Mở cài đặt để đổi phím, ngôn ngữ và cách khởi động.
 
 Khi chụp chữ tiếng Việt, chọn Cài đặt → Ngôn ngữ đọc chữ → Tiếng Việt.
