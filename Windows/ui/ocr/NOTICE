@@ -1,0 +1,13 @@
+
+Chop for Windows - offline Vietnamese text recognition
+
+Tesseract.js Core 6.0.0 (Apache-2.0)
+https://github.com/naptha/tesseract.js-core
+Unmodified files from npm package tesseract.js-core@6.0.0:
+  tesseract-core-simd-lstm.js
+  tesseract-core-simd-lstm.wasm
+
+Vietnamese LSTM trained data (Apache-2.0)
+https://github.com/tesseract-ocr/tessdata_fast/blob/4.1.0/vie.traineddata
+SHA-256: 79df64caf7bcfb2a27df5042ecb6121e196eada34da774956995747636d5bfa1
+

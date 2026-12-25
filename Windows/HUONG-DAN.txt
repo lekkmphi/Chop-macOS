@@ -1,4 +1,4 @@
-CHỚP 1.5.1  |  WINDOWS 10 / 11 x64
+CHỚP 1.5.2  |  WINDOWS 10 / 11 x64
 Tác giả · Lê Kim Phi
 
 Chọn Giới thiệu Chớp trong bảng điều khiển hoặc nhấp phải biểu tượng
@@ -12,6 +12,10 @@ Ctrl + Shift + 2    Kéo chọn vùng để chụp. Nhấn Esc để huỷ.
 Ctrl + Shift + 1    Chụp màn hình đang có con trỏ chuột.
 Ctrl + Alt + O      Kéo chọn vùng để chép chữ hoặc nội dung mã QR.
 Ctrl + ,            Mở cài đặt để đổi phím, ngôn ngữ và cách khởi động.
+
+Khi chụp chữ tiếng Việt, chọn Cài đặt → Ngôn ngữ đọc chữ → Tiếng Việt.
+Chớp đã có sẵn bộ đọc tiếng Việt, không cần tải gói ngôn ngữ Windows.
+Để đọc ngôn ngữ khác, chọn Theo Windows. Chọn riêng vùng văn bản rõ nét.
 
 Trong trình sửa ảnh
 T                   Bấm vào ảnh để viết. Chỉnh phông và cỡ chữ ở thanh trên.

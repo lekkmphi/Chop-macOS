@@ -12,6 +12,7 @@ go vet -tags production ./...
 go build -trimpath -tags production -ldflags="-s -w -H windowsgui" -o dist/Chop.exe .
 {
   cat ui/lucide-license.txt
+  cat ui/ocr/NOTICE ui/ocr/LICENSE
   go list -deps -tags production -f '{{if .Module}}{{if not .Module.Main}}{{.Module.Path}} {{.Module.Version}} {{.Module.Dir}}{{end}}{{end}}' . | sort -u |
     while read -r mod version dir; do
       printf '\n\n%s %s\n' "$mod" "$version"

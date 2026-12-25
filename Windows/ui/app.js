@@ -212,6 +212,10 @@ function preferences() {
     "</h2><label>" +
     t("Ngôn ngữ", "Language") +
     '<select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label><label>' +
+    t("Ngôn ngữ đọc chữ", "OCR language") +
+    '<select id="ocrLanguage"><option value="vie">Tiếng Việt</option><option value="system">' +
+    t("Theo Windows", "Windows default") +
+    "</option></select></label><label>" +
     t(
       "Đóng cửa sổ sau khi sao chép ảnh",
       "Close window after copying an image",
@@ -264,6 +268,11 @@ function preferences() {
       "secondary",
     );
   $("lang").value = settings.lang;
+  $("ocrLanguage").value = ocrLanguage();
+  $("ocrLanguage").onchange = (e) => {
+    settings.ocrLanguage = e.target.value;
+    saveSettings();
+  };
   $("lang").onchange = (e) => {
     settings.lang = e.target.value;
     saveSettings();
@@ -1265,16 +1274,35 @@ async function copyText(value) {
   else await navigator.clipboard.writeText(value);
   notify(t("Đã sao chép", "Copied"));
 }
+function ocrLanguage() {
+  return settings.ocrLanguage || (settings.lang === "en" ? "system" : "vie");
+}
+let reading = false;
 async function recognize(data) {
-  if (!native) {
-    notify("Windows OCR");
-    return;
+  if (reading) return;
+  reading = true;
+  try {
+    notify(t("Đang đọc chữ và mã QR…", "Reading text and QR code…"));
+    const system = ocrLanguage() === "system";
+    if (system && !native) return notify("Windows OCR");
+    let copied = native && (await native.ReadAndCopy(data, system));
+    if (!copied && !system) {
+      const text = await readVietnamese(data);
+      if (text) {
+        if (!native) return await copyText(text);
+        copied = await native.CopyOCRText(text);
+      }
+    }
+    notify(
+      copied
+        ? t("Đã sao chép", "Copied")
+        : t("Không tìm thấy chữ hoặc mã QR", "No text or QR code found"),
+    );
+  } catch (e) {
+    error(e);
+  } finally {
+    reading = false;
   }
-  notify(t("Đang đọc chữ và mã QR…", "Reading text and QR code…"));
-  const text = await native.Read(data);
-  if (!text)
-    notify(t("Không tìm thấy chữ hoặc mã QR", "No text or QR code found"));
-  else await copyText(text);
 }
 async function exportImage(ext) {
   const result = output();

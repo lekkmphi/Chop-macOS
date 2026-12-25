@@ -140,7 +140,13 @@ func (a *App) Copy(data string) error {
 	}
 	return errors.New("Clipboard busy")
 }
-func (a *App) CopyText(s string) error { return wr.ClipboardSetText(a.ctx, s) }
+func (a *App) CopyText(s string) error {
+	// Wails writes CF_UNICODETEXT. Reject embedded NUL before opening the clipboard.
+	if strings.ContainsRune(s, 0) {
+		return errors.New("Text contains a null character")
+	}
+	return wr.ClipboardSetText(a.ctx, s)
+}
 func readQR(img image.Image) string {
 	bin, err := gozxing.NewBinaryBitmapFromImage(img)
 	if err != nil {
@@ -156,7 +162,6 @@ func readQR(img image.Image) string {
 // Only this fixed script is executed. Image paths are passed as environment data.
 const recognizeScript = `
 $ErrorActionPreference="Stop"
-[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 [Windows.Storage.StorageFile, Windows.Storage, ContentType=WindowsRuntime] | Out-Null
 [Windows.Storage.Streams.IRandomAccessStream, Windows.Storage.Streams, ContentType=WindowsRuntime] | Out-Null
@@ -176,17 +181,48 @@ $decoder=Await-Result ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($st
 $bitmap=Await-Result ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
 $reader=[Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
 $result=Await-Result ($reader.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
-$result.Lines | ForEach-Object { $_.Text }
+` + writeOCRText
+
+// Write bytes directly so PowerShell cannot reformat lines or use a console code page.
+const writeOCRText = `
+$text = ($result.Lines | ForEach-Object { $_.Text }) -join [Environment]::NewLine
+$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes($text)
+$stdout = [Console]::OpenStandardOutput()
+$stdout.Write($bytes, 0, $bytes.Length)
+$stdout.Flush()
 `
 
-func (a *App) Read(data string) (string, error) {
+// Preserve QR content exactly. For Vietnamese, the UI runs the bundled model
+// only if the image did not contain a QR code.
+func (a *App) ReadAndCopy(data string, useWindowsOCR bool) (bool, error) {
 	img, err := decode(data)
 	if err != nil {
-		return "", err
+		return false, err
 	}
 	if txt := readQR(img); txt != "" {
-		return txt, nil
+		err = a.CopyText(txt)
+		return err == nil, err
 	}
+	if !useWindowsOCR {
+		return false, nil
+	}
+	out, err := a.windowsOCR(img)
+	if err != nil {
+		return false, err
+	}
+	return a.CopyOCRText(out)
+}
+
+func (a *App) CopyOCRText(raw string) (bool, error) {
+	text, err := normalizeOCRText(raw)
+	if err != nil || text == "" {
+		return false, err
+	}
+	err = a.CopyText(text)
+	return err == nil, err
+}
+
+func (a *App) windowsOCR(img image.Image) (string, error) {
 	f, err := os.CreateTemp("", "Chop-*.png")
 	if err != nil {
 		return "", err
@@ -207,5 +243,5 @@ func (a *App) Read(data string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("Windows OCR unavailable. Check installed language packs.")
 	}
-	return strings.TrimSpace(string(out)), nil
+	return string(out), nil
 }

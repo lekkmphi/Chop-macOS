@@ -1,4 +1,4 @@
-# Chớp 1.5.1 cho Windows
+# Chớp 1.5.2 cho Windows
 
 **Tác giả · Lê Kim Phi**. Chọn **Giới thiệu Chớp** (**About Us**) ở bảng điều khiển hoặc từ menu chuột phải của biểu tượng Chớp cạnh đồng hồ. Nút **Chép thông tin phiên bản** sao chép tên ứng dụng, nền tảng, phiên bản và số bản dựng. Đóng bằng **Xong** hoặc **Esc**.
 
@@ -6,14 +6,14 @@ Chớp chạy trên Windows 10 và 11 x64. Ứng dụng dùng [Microsoft Edge We
 
 ## Cài đặt
 
-Chọn một trong hai gói trên [trang phát hành 1.5.1](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1). Nếu tự biên dịch, các gói nằm trong thư mục `dist`.
+Tải một trong hai gói từ [bản phát hành 1.5.2](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.2). Nếu tự biên dịch, các gói nằm trong thư mục `dist`.
 
 | Gói | Cách dùng |
 | --- | --- |
-| `Chop-1.5.1-Windows-x64-Setup.exe` | Chạy bộ cài và chọn ngôn ngữ. Chớp được cài cho tài khoản hiện tại tại `%LOCALAPPDATA%\Programs\Chop` và có lối tắt trong Start. Khởi động cùng Windows được chọn sẵn. Có thể bỏ chọn hoặc thêm lối tắt ngoài màn hình. |
-| `Chop-1.5.1-Windows-x64-Portable.zip` | Giải nén vào thư mục riêng rồi mở `Chop.exe`. Không cần chạy bộ cài. Các tùy chọn vẫn được lưu trong hồ sơ người dùng Windows. Nếu đã bật khởi động cùng Windows, hãy tắt trước khi di chuyển hoặc xóa thư mục. |
+| `Chop-1.5.2-Windows-x64-Setup.exe` | Chạy bộ cài và chọn ngôn ngữ. Chớp được cài cho tài khoản hiện tại tại `%LOCALAPPDATA%\Programs\Chop` và có lối tắt trong Start. Khởi động cùng Windows được chọn sẵn. Có thể bỏ chọn hoặc thêm lối tắt ngoài màn hình. |
+| `Chop-1.5.2-Windows-x64-Portable.zip` | Giải nén vào thư mục riêng rồi mở `Chop.exe`. Không cần chạy bộ cài. Các tùy chọn vẫn được lưu trong hồ sơ người dùng Windows. Nếu đã bật khởi động cùng Windows, hãy tắt trước khi di chuyển hoặc xóa thư mục. |
 
-Bộ cài chạy với quyền người dùng thông thường. Bản này chưa ký số nên Windows SmartScreen có thể hiện cảnh báo. Kiểm tra nguồn tệp trước khi chạy. Có thể dùng `Get-FileHash .\Chop-1.5.1-Windows-x64-Setup.exe` trong PowerShell để đối chiếu với [SHA256SUMS.txt](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.1/SHA256SUMS.txt).
+Bộ cài chạy với quyền người dùng thông thường. Bản này chưa ký số nên Windows SmartScreen có thể hiện cảnh báo. Kiểm tra nguồn tệp trước khi chạy. Có thể dùng `Get-FileHash .\Chop-1.5.2-Windows-x64-Setup.exe` trong PowerShell để đối chiếu với [SHA256SUMS.txt](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.2/SHA256SUMS.txt).
 
 ## Chụp và chỉnh sửa
 
@@ -36,8 +36,9 @@ Bộ cài chạy với quyền người dùng thông thường. Bản này chưa
 ## Chụp cuộn và đọc chữ
 
 - Chọn **Chụp cuộn**, kéo vùng từ 80 × 80 px trở lên, bỏ qua tiêu đề và thanh cố định. Cuộn chậm xuống, giữ một phần nội dung cũ trong mỗi khung hình. Nhấn **Esc** hoặc chọn **Dừng cuộn** từ khay hệ thống để ghép. Có thể bật tự cuộn trong Cài đặt. Một số ứng dụng không nhận lệnh cuộn tự động.
-- Chớp tìm mã QR trước rồi mới đọc chữ bằng Windows OCR qua Windows PowerShell. Nếu máy thiếu ngôn ngữ nhận dạng, kiểm tra **Settings → Time & language → Language & region** và cài tính năng OCR của ngôn ngữ cần dùng nếu Windows hỗ trợ. Chính sách máy công ty có thể hạn chế PowerShell.
-- Ảnh được xử lý trên máy. Khi đọc chữ, Chớp tạo một tệp PNG tạm và xóa sau khi xử lý. Giới hạn ảnh là 60 triệu điểm ảnh. Chụp cuộn có thể dừng sớm nếu không tìm được phần trùng khớp.
+- Chớp tìm mã QR trước. Với văn bản tiếng Việt, chọn **Cài đặt → Ngôn ngữ đọc chữ → Tiếng Việt** (English **Settings → OCR language → Tiếng Việt**). Đây là mặc định với giao diện tiếng Việt. Tesseract và dữ liệu tiếng Việt được đóng gói trong ứng dụng, chạy trên máy và không cần PowerShell hay gói ngôn ngữ Windows.
+- Để dùng ngôn ngữ khác, chọn **Theo Windows** (mặc định với giao diện tiếng Anh). Chế độ này dùng Windows OCR qua Windows PowerShell, tạo một tệp PNG tạm và xóa sau khi xử lý. Kiểm tra các ngôn ngữ hỗ trợ trong **Settings → Time & language → Language & region**.
+- Nếu chữ nhỏ, hãy phóng to trước khi chụp, chọn một khối chữ và kiểm tra lại dấu, con số, ký hiệu đặc biệt trước khi dùng. Giới hạn ảnh là 60 triệu điểm ảnh. Chụp cuộn có thể dừng sớm nếu không tìm được phần trùng khớp.
 
 ## Thoát, cập nhật và gỡ bỏ
 
@@ -52,5 +53,7 @@ bash build.sh
 ```
 
 Tập lệnh tạo biểu tượng và thông tin phiên bản, chạy kiểm thử ảnh, kiểm tra mã cho Windows x64, biên dịch ứng dụng rồi đóng gói bộ cài và bản ZIP. Các tệp đầu ra nằm trong `dist`.
+
+Chạy `node --test tests/ocr.test.cjs` với Node.js 20 trở lên để thử nhận dạng ảnh tiếng Việt bằng chính bộ đọc đóng gói. Thông tin nguồn và giấy phép nằm trong `ui/ocr`.
 
 Phiên bản này được biên dịch trên macOS. Kiểm thử xử lý ảnh, giao diện trong trình duyệt và kiểm tra tệp đóng gói đã hoàn tất. Cần kiểm tra trực tiếp trên Windows các thao tác cài và gỡ, đăng nhập lại, phím tắt toàn hệ thống, chụp nhiều màn hình, chép ảnh vào Paint và OCR.

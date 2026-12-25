@@ -1,5 +1,10 @@
 # Lịch sử Chớp
 
+## [1.5.2 · Windows](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.2)
+
+- Thêm bộ đọc tiếng Việt ngoại tuyến để giảm nhầm dấu khi Windows dùng bộ nhận dạng ngôn ngữ khác. Có thể đổi trong **Cài đặt → Ngôn ngữ đọc chữ**.
+- Chuẩn hoá dấu tiếng Việt và xuống dòng trước khi chép văn bản. Nội dung mã QR được giữ nguyên.
+
 ## [1.5.1 · macOS và Windows](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1)
 
 - Mục **Giới thiệu Chớp** hiển thị tên tác giả **Lê Kim Phi** bằng cả hai ngôn ngữ.
