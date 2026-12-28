@@ -1,6 +1,8 @@
 # Lịch sử Chớp
 
-## Chưa phát hành
+## [1.5.4 · Windows](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.4)
+
+- Bộ cài và bản Portable đều kèm `LICENSE.txt` và `THIRD-PARTY.txt`.
 
 - Áp dụng [giấy phép MIT](LICENSE) cho mã nguồn và tài liệu của Chớp trên macOS và Windows. Các thành phần bên thứ ba giữ giấy phép riêng.
 

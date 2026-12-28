@@ -14,7 +14,7 @@ VIAddVersionKey "ProductName" "Chớp"
 VIAddVersionKey "FileDescription" "Chớp for Windows Setup"
 VIAddVersionKey "FileVersion" "${VERSION}.${BUILD}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "© Chớp"
+VIAddVersionKey "LegalCopyright" "© 2026 Lê Kim Phi"
 !define MUI_ICON "res/chop.ico"
 !define MUI_UNICON "res/chop.ico"
 !define MUI_ABORTWARNING
