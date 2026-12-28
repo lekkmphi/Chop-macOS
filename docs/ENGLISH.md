@@ -49,3 +49,9 @@ Auto-scroll is optional and requires Accessibility permission. It stops after th
 ## Privacy
 
 Chớp processes images locally. Capture uses a temporary PNG that the app attempts to delete after reading. Clipboard managers may retain copied content. Use opaque redaction for sensitive details and inspect exported files before sharing.
+
+## License
+
+Copyright © 2026 Lê Kim Phi. The original Chớp code and documentation for macOS and Windows are available under the [MIT License](../LICENSE). You may use, modify, distribute and sell the software. Include the copyright and permission notices in all copies or substantial portions of the software. The software is provided as is, without warranty.
+
+Third-party components retain their own licenses. See the [Lucide license](../Windows/ui/lucide-license.txt), [OCR notices](../Windows/ui/ocr/NOTICE) and `THIRD-PARTY.txt` in the Windows distribution.

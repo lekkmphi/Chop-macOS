@@ -1,5 +1,9 @@
 # Lịch sử Chớp
 
+## Chưa phát hành
+
+- Áp dụng [giấy phép MIT](LICENSE) cho mã nguồn và tài liệu của Chớp trên macOS và Windows. Các thành phần bên thứ ba giữ giấy phép riêng.
+
 ## [1.5.3 · Windows](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.3)
 
 - Khi chụp để đọc chữ hoặc mã QR, Chớp giữ cửa sổ chính ẩn. Thông báo nhỏ tự tắt sau 1,6 giây.

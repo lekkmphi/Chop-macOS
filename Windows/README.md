@@ -60,3 +60,9 @@ Tập lệnh tạo biểu tượng và thông tin phiên bản, chạy kiểm th
 Chạy `node --test tests/ocr.test.cjs` với Node.js 20 trở lên để thử nhận dạng ảnh tiếng Việt bằng chính bộ đọc đóng gói. Thông tin nguồn và giấy phép nằm trong `ui/ocr`.
 
 Phiên bản này được biên dịch trên macOS. Kiểm thử xử lý ảnh, giao diện trong trình duyệt và kiểm tra tệp đóng gói đã hoàn tất. Cần kiểm tra trực tiếp trên Windows các thao tác cài và gỡ, đăng nhập lại, phím tắt toàn hệ thống, chụp nhiều màn hình, chép ảnh vào Paint và OCR.
+
+## Giấy phép
+
+Mã nguồn và tài liệu của Chớp được cấp phép theo [MIT](../LICENSE), © 2026 Lê Kim Phi. Khi phân phối lại, hãy giữ thông báo bản quyền và giấy phép đi kèm.
+
+[Biểu tượng Lucide](ui/lucide-license.txt), [Tesseract.js Core và dữ liệu tiếng Việt](ui/ocr/NOTICE) cùng các thư viện Go giữ giấy phép riêng. Xem [Apache 2.0](ui/ocr/LICENSE) cho bộ OCR và `THIRD-PARTY.txt` trong gói Windows để biết thêm chi tiết.

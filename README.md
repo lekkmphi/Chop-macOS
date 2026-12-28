@@ -2,7 +2,7 @@
 
 # Chớp cho macOS và Windows
 
-**Tác giả · Lê Kim Phi**
+**Tác giả · Lê Kim Phi** · [Giấy phép MIT](LICENSE)
 
 [Windows 1.5.3](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.3) · [macOS 1.5.1](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1) · [Hướng dẫn macOS](docs/HUONG-DAN.md) · [Hướng dẫn Windows](Windows/README.md) · [English](docs/ENGLISH.md) · [Xử lý sự cố trên Mac](docs/TRO-GIUP.md) · [Phát triển](docs/DEVELOPMENT.md)
 
@@ -64,3 +64,11 @@ Bộ cài chưa ký Developer ID và ứng dụng chưa được Apple công ch�
 - Dùng **Che kín** cho thông tin riêng tư. Kiểm tra lại ảnh xuất ở độ phóng đại lớn trước khi chia sẻ.
 - Chụp cuộn hoạt động tốt nhất khi vùng chọn chỉ chứa nội dung dịch chuyển. Ảnh động và thanh tiêu đề cố định có thể làm sai đường ghép.
 - Xem [lịch sử phiên bản](CHANGELOG.md) để biết thay đổi giữa các bản.
+
+## Giấy phép
+
+Copyright © 2026 Lê Kim Phi. Mã nguồn và tài liệu do Chớp phát triển cho macOS và Windows được cấp phép theo [MIT](LICENSE).
+
+Bạn có thể sử dụng, sửa đổi, phân phối và bán phần mềm. Khi sao chép toàn bộ hoặc một phần đáng kể của phần mềm, hãy giữ nguyên thông báo bản quyền và nội dung giấy phép MIT. Phần mềm được cung cấp nguyên trạng, không kèm bảo hành.
+
+Các thành phần bên thứ ba giữ giấy phép riêng. Xem [thông tin giấy phép trên Windows](Windows/README.md#giấy-phép).

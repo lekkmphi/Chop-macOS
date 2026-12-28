@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p dist res
+cp ../LICENSE dist/LICENSE.txt
 version=$(sed -n 's/.*name="version" content="\([0-9.]*\)".*/\1/p' ui/index.html)
 build=$(sed -n 's/.*name="build" content="\([0-9]*\)".*/\1/p' ui/index.html)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[0-9]+$ ]] || { echo "Invalid Windows version" >&2; exit 1; }
@@ -26,7 +27,7 @@ makensis -V2 "-DVERSION=$version" "-DBUILD=$build" setup.nsi
   cd dist
   portable="Chop-$version-Windows-x64-Portable.zip"
   setup="Chop-$version-Windows-x64-Setup.exe"
-  zip -q -X -j -FS "$portable" Chop.exe THIRD-PARTY.txt ../HUONG-DAN.txt
+  zip -q -X -j -FS "$portable" Chop.exe LICENSE.txt THIRD-PARTY.txt ../HUONG-DAN.txt
   if command -v sha256sum >/dev/null; then
     sha256sum "$setup" "$portable" Chop.exe > SHA256SUMS.txt
   else
