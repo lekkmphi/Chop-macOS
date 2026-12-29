@@ -413,6 +413,13 @@ dialog::backdrop {
   font-size: 15px;
   color: inherit;
 }
+#about a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--teal);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
 #about h4 {
   display: flex;
   align-items: center;

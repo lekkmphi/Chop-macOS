@@ -161,6 +161,9 @@ function showAbout() {
         "Chớp giúp bạn chụp, chú thích và chia sẻ ảnh màn hình ngay trên Windows.",
         "Chớp helps you capture, annotate and share screenshots right from Windows.",
       )}</p>
+      <a href="https://github.com/lekkmphi/Chop-macOS" target="_blank" rel="noopener noreferrer">
+        ${t("Xem trên GitHub", "View on GitHub")} <span aria-hidden="true">↗</span>
+      </a>
       <h4>${icon("ShieldCheck")}${t("Quyền riêng tư", "Privacy")}</h4>
       <p>${t(
         "Chớp xử lý ảnh, nhận dạng văn bản và đọc mã QR ngay trên máy của bạn.",
@@ -176,6 +179,11 @@ function showAbout() {
   about.querySelector(".author").textContent =
     t("Tác giả", "Author") + " · " + meta("author");
   const copy = about.querySelector('[data-act="copyversion"]');
+  const github = about.querySelector("a");
+  if (native) github.onclick = (event) => {
+    event.preventDefault();
+    window.runtime.BrowserOpenURL(github.href);
+  };
   const status = about.querySelector('[role="status"]');
   let reset;
   copy.onclick = async () => {

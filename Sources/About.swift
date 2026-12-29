@@ -12,6 +12,8 @@ extension Controller {
 final class AboutWindow: NSWindow {
   let version = NSTextField(labelWithString: "")
   let author = NSTextField(labelWithString: "")
+  let repository = URL(string: "https://github.com/lekkmphi/Chop-macOS")!
+  let github = StudioButton("", "arrow.up.right.square", width: 196, kind: .subtle)
   private let summary = NSTextField(wrappingLabelWithString: "")
   private let privacy = NSTextField(labelWithString: "")
   private let details = NSTextField(wrappingLabelWithString: "")
@@ -40,6 +42,8 @@ final class AboutWindow: NSWindow {
     brand.orientation = .vertical
     brand.alignment = .leading
     brand.spacing = 3
+    github.toolTip = repository.absoluteString
+    github.run = { [repository] in NSWorkspace.shared.open(repository) }
     let separator = NSBox()
     separator.boxType = .separator
     let lock = NSImageView(image: NSImage(systemSymbolName: "lock.shield", accessibilityDescription: nil)!)
@@ -59,9 +63,10 @@ final class AboutWindow: NSWindow {
     stack.orientation = .vertical
     stack.alignment = .leading
     stack.spacing = 16
-    for view in [row([icon, brand], gap: 12), summary, separator, privacyRow, details, actions] {
+    for view in [row([icon, brand], gap: 12), summary, github, separator, privacyRow, details, actions] {
       stack.addArrangedSubview(view)
     }
+    stack.setCustomSpacing(8, after: summary)
     stack.setCustomSpacing(5, after: privacyRow)
     stack.setCustomSpacing(22, after: details)
     stack.translatesAutoresizingMaskIntoConstraints = false
@@ -83,6 +88,8 @@ final class AboutWindow: NSWindow {
     let build = info?["CFBundleVersion"] as? String ?? "—"
     version.stringValue = "\(tr("Phiên bản")) \(release)   ·   \(tr("Bản dựng")) \(build)"
     author.stringValue = tr("Tác giả") + " · Lê Kim Phi"
+    github.title = tr("Xem trên GitHub")
+    github.setAccessibilityLabel(github.title)
     summary.stringValue = tr("Chớp giúp bạn chụp, chú thích và chia sẻ ảnh màn hình ngay trên Mac.")
     privacy.stringValue = tr("Quyền riêng tư")
     details.stringValue = tr("Chớp xử lý ảnh, nhận dạng văn bản và đọc mã QR ngay trên máy của bạn.")

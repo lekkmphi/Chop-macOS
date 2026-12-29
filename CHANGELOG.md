@@ -1,5 +1,9 @@
 # Lịch sử Chớp
 
+## [1.5.5 · macOS và Windows](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.5)
+
+- Chọn **Xem trên GitHub** trong **Giới thiệu Chớp** để mở kho mã nguồn bằng trình duyệt mặc định.
+
 ## [1.5.4 · Windows](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.4)
 
 - Bộ cài và bản Portable đều kèm `LICENSE.txt` và `THIRD-PARTY.txt`.

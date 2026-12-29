@@ -19,6 +19,7 @@ enum Language {
     "Kéo chọn vùng chụp   ·   Esc để huỷ": "Drag to select an area   ·   Esc to cancel",
     "Cài đặt…": "Settings…",
     "Giới thiệu Chớp": "About Us",
+    "Xem trên GitHub": "View on GitHub",
     "Phiên bản": "Version",
     "Bản dựng": "Build",
     "Tác giả": "Author",

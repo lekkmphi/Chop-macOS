@@ -14,7 +14,7 @@ Bấm biểu tượng Chớp trên thanh menu hoặc mở bảng điều khiển
 
 ## Lần đầu sử dụng
 
-Lưu ảnh và thoát bản cũ. Mở Chop-1.5.1-macOS.pkg để cài, sau đó mở /Applications/Chop.app một lần để đăng ký khởi động cùng macOS. Không chạy đồng thời bản trên ổ ngoài. Bộ cài chưa ký Developer ID. macOS có thể yêu cầu cấp lại quyền ghi màn hình cho bản trong Applications.
+Lưu ảnh và thoát bản cũ. Mở Chop-1.5.5-macOS.pkg để cài, sau đó mở /Applications/Chop.app một lần để đăng ký khởi động cùng macOS. Không chạy đồng thời bản trên ổ ngoài. Bộ cài chưa ký Developer ID. macOS có thể yêu cầu cấp lại quyền ghi màn hình cho bản trong Applications.
 
 Khi đăng nhập, Chớp chạy trên thanh menu. Bật hoặc tắt **Khởi động cùng macOS** trong Cài đặt của Chớp. Nếu cần phê duyệt, kiểm tra Cài đặt hệ thống → Cài đặt chung → Mục đăng nhập và tiện ích mở rộng.
 

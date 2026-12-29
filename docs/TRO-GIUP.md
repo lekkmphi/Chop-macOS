@@ -2,10 +2,10 @@
 
 ## Kiểm tra bộ cài
 
-Tải tệp từ [bản phát hành 1.5.1](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1). Mở Terminal tại thư mục chứa tệp đã tải và chạy lệnh tương ứng.
+Tải tệp từ [bản phát hành 1.5.5](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.5). Mở Terminal tại thư mục chứa tệp đã tải và chạy lệnh tương ứng.
 
 ```sh
-shasum -a 256 Chop-1.5.1-macOS.pkg
+shasum -a 256 Chop-1.5.5-macOS.pkg
 shasum -a 256 Chop-macOS.zip
 ```
 

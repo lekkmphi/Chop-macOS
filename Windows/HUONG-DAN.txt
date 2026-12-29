@@ -1,4 +1,4 @@
-CHỚP 1.5.4  |  WINDOWS 10 / 11 x64
+CHỚP 1.5.5  |  WINDOWS 10 / 11 x64
 Tác giả · Lê Kim Phi
 Giấy phép MIT · LICENSE.txt | Thư viện bên thứ ba · THIRD-PARTY.txt
 

@@ -123,6 +123,8 @@ func testChop() throws {
   precondition(aboutMenu.action == #selector(Controller.openAbout))
   precondition(NSApp.sendAction(aboutMenu.action!, to: aboutMenu.target, from: aboutMenu))
   let about = app.aboutWindow!
+  precondition(about.github.title == "Xem trên GitHub")
+  precondition(about.github.toolTip == "https://github.com/lekkmphi/Chop-macOS")
   precondition(about.isVisible && about.title == "Giới thiệu Chớp" && NSApp.modalWindow == nil)
   precondition(about.author.stringValue == "Tác giả · Lê Kim Phi")
   if let release = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
@@ -139,6 +141,7 @@ func testChop() throws {
   app.refreshLanguage()
   precondition(aboutMenu.title == "About Us" && about.title == "About Us")
   precondition(about.author.stringValue == "Author · Lê Kim Phi")
+  precondition(about.github.title == "View on GitHub")
   precondition(about.version.stringValue.hasPrefix("Version ") && about.version.stringValue.contains("Build "))
   precondition(item.menu!.item(withTitle: "Settings…") != nil)
   precondition(app.homeButtons[0].title.contains("Capture Area"))

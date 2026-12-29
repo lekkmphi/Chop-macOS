@@ -1,19 +1,19 @@
 # Chớp for Mac
 
-[Tiếng Việt](../README.md) · [macOS 1.5.1](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1) · [Windows 1.5.4](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.4)
+[Tiếng Việt](../README.md) · [macOS 1.5.5](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.5) · [Windows 1.5.5](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.5)
 
 Chớp is a menu bar screenshot editor for Apple Silicon Macs running macOS 14 or later. It captures still images, stitches scrolling content, recognizes text and QR codes, and exports PNG, JPEG or PDF files.
 
 ## Install and switch to English
 
-1. Save any open edits and quit earlier copies. Install **Chop-1.5.1-macOS.pkg** or unzip **Chop-macOS.zip** and drag **Chop.app** into Applications.
+1. Save any open edits and quit earlier copies. Install **Chop-1.5.5-macOS.pkg** or unzip **Chop-macOS.zip** and drag **Chop.app** into Applications.
 2. Open the app from Applications. Click **Cài đặt…** or press Command-comma. Select **Ngôn ngữ → English**. The selection applies immediately and persists between launches.
 3. Allow screen capture under **System Settings → Privacy & Security → Screen & System Audio Recording** when prompted. Reopen Chớp if requested. You can edit an existing file without screen capture access.
 4. Check **Settings → Open at Login**. Chớp requests login registration on first launch. Closing the panel leaves the menu bar icon available.
 
 The installer is unsigned. The app is ad hoc signed and has not been notarized. Verify downloads against the release checksums. To build locally, install Xcode Command Line Tools and run `bash build.sh` in the repository root.
 
-Choose **About Us** in the Chớp menu or control panel to check the version and build number. Click **Copy version info** to share these details, then press Escape or click **Done** to close the window.
+Choose **About Us** in the Chớp menu or control panel to check the version and build number. Select **View on GitHub** to open the project in your default browser. Click **Copy version info** to share these details, then press Escape or click **Done** to close the window.
 
 ## Capture, edit and share
 

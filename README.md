@@ -4,7 +4,7 @@
 
 **Tác giả · Lê Kim Phi** · [Giấy phép MIT](LICENSE)
 
-[Windows 1.5.4](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.4) · [macOS 1.5.1](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.1) · [Hướng dẫn macOS](docs/HUONG-DAN.md) · [Hướng dẫn Windows](Windows/README.md) · [English](docs/ENGLISH.md) · [Xử lý sự cố trên Mac](docs/TRO-GIUP.md) · [Phát triển](docs/DEVELOPMENT.md)
+[Windows 1.5.5](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.5) · [macOS 1.5.5](https://github.com/lekkmphi/Chop-macOS/releases/tag/v1.5.5) · [Hướng dẫn macOS](docs/HUONG-DAN.md) · [Hướng dẫn Windows](Windows/README.md) · [English](docs/ENGLISH.md) · [Xử lý sự cố trên Mac](docs/TRO-GIUP.md) · [Phát triển](docs/DEVELOPMENT.md)
 
 Chớp giúp bạn chụp màn hình, chú thích ảnh, đọc văn bản và mã QR ngay trên máy. Giao diện hỗ trợ tiếng Việt và tiếng Anh.
 
@@ -12,20 +12,20 @@ Chớp giúp bạn chụp màn hình, chú thích ảnh, đọc văn bản và m
 
 | Hệ điều hành | Bộ cài | Bản ZIP |
 | --- | --- | --- |
-| macOS 14 trở lên, Apple Silicon | [Cài đặt PKG](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.1/Chop-1.5.1-macOS.pkg) | [Ứng dụng Mac](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.1/Chop-macOS.zip) |
-| Windows 10 hoặc 11 x64 · 1.5.4 | [Cài đặt EXE](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.4/Chop-1.5.4-Windows-x64-Setup.exe) | [Bản chạy trực tiếp](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.4/Chop-1.5.4-Windows-x64-Portable.zip) |
+| macOS 14 trở lên, Apple Silicon | [Cài đặt PKG](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.5/Chop-1.5.5-macOS.pkg) | [Ứng dụng Mac](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.5/Chop-macOS.zip) |
+| Windows 10 hoặc 11 x64 · 1.5.5 | [Cài đặt EXE](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.5/Chop-1.5.5-Windows-x64-Setup.exe) | [Bản chạy trực tiếp](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.5/Chop-1.5.5-Windows-x64-Portable.zip) |
 
-Chỉ cần chọn một tệp cho máy của bạn. Đối chiếu mã SHA-256 cho [macOS](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.1/SHA256SUMS.txt) hoặc [Windows](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.4/SHA256SUMS.txt). Bản Windows cần WebView2, chưa ký số và chưa được chạy thử trực tiếp trên Windows.
+Chỉ cần chọn một tệp cho máy của bạn. Đối chiếu mã SHA-256 cho [macOS](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.5/SHA256SUMS.txt) hoặc [Windows](https://github.com/lekkmphi/Chop-macOS/releases/download/v1.5.5/SHA256SUMS.txt). Bản Windows cần WebView2, chưa ký số và chưa được chạy thử trực tiếp trên Windows.
 
-Trên Windows 1.5.4, chọn **Cài đặt → Ngôn ngữ đọc chữ → Tiếng Việt** để nhận dạng chữ có dấu ngay trên máy.
+Trên Windows 1.5.5, chọn **Cài đặt → Ngôn ngữ đọc chữ → Tiếng Việt** để nhận dạng chữ có dấu ngay trên máy.
 
-Mở **Giới thiệu Chớp** hoặc **About Us** trong bảng điều khiển để xem tác giả và số phiên bản.
+Mở **Giới thiệu Chớp** hoặc **About Us** trong bảng điều khiển để xem tác giả và số phiên bản. Chọn **Xem trên GitHub** để mở [kho mã nguồn Chớp](https://github.com/lekkmphi/Chop-macOS) trong trình duyệt mặc định.
 
 ## Sử dụng trên Mac
 
 Dùng **⇧⌘2** để chọn vùng, **A** để vẽ mũi tên rồi **⌘C** để chép ảnh đã sửa. Cửa sổ tự đóng sau khi chép thành công. Nếu cần giữ bản lưu, nhấn **⌘S** trước khi chép.
 
-| Yêu cầu | Bản 1.5.1 |
+| Yêu cầu | Bản 1.5.5 |
 | --- | --- |
 | Máy | Mac Apple Silicon (arm64), macOS 14 trở lên |
 | Giao diện | Tiếng Việt mặc định, chuyển sang English trong Cài đặt |
@@ -41,7 +41,7 @@ Nhấn **T**, bấm lên ảnh để gõ và chỉnh cỡ chữ trực tiếp. N
 
 ## Cài đặt trên Mac
 
-1. Lưu ảnh đang sửa và thoát phiên bản cũ. Mở **Chop-1.5.1-macOS.pkg** để cài. Nếu chọn **Chop-macOS.zip**, giải nén rồi kéo **Chop.app** vào Applications.
+1. Lưu ảnh đang sửa và thoát phiên bản cũ. Mở **Chop-1.5.5-macOS.pkg** để cài. Nếu chọn **Chop-macOS.zip**, giải nén rồi kéo **Chop.app** vào Applications.
 2. Mở **Applications → Chop**. Chớp đăng ký khởi động khi đăng nhập vào lần mở đầu tiên. Có thể tắt trong **Cài đặt**.
 3. Nhấn **⇧⌘2** và cho phép ghi màn hình nếu macOS yêu cầu. Nếu chưa muốn cấp quyền, chọn **Mở ảnh…** để thử chỉnh sửa trên một ảnh có sẵn.
 
